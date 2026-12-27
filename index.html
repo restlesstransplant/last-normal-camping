@@ -73,6 +73,8 @@
       font-size: 11px; font-weight: 700; cursor: pointer; min-height: 34px;
     }
     .hud-pill.sos { background: var(--crimson-dim); border-color: rgba(217, 75, 61, 0.5); color: #FF8E82; }
+    .hud-pill.night-toggle { padding: 6px 8px; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+    .hud-pill.night-toggle.active { background: var(--crimson-dim); border-color: var(--crimson); color: #FF9C90; }
     .sync-badge {
       display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
       background: var(--surface); color: var(--muted); border: 1px solid var(--bezel);
@@ -212,6 +214,7 @@
       color: #FFB0A8; margin-bottom: 10px;
     }
     .warn-strip strong { color: #FF7B6D; }
+    .wx-sync-strip { border-color: rgba(217, 155, 67, 0.4); background: rgba(217, 155, 67, 0.08); color: var(--text); }
     .bar-track { height: 5px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--bezel); margin: 8px 0 4px; }
     .bar-fill { height: 100%; background: var(--amber); width: 0%; transition: width 0.25s ease; }
 
@@ -387,9 +390,73 @@
     .hidden { display: none !important; }
     .muted { color: var(--muted); }
     .small { font-size: 12px; }
+
+    /* Night Vision / Red-Lantern — device-local low-glare theme */
+    html.night-mode { background: #040202; }
+    body.night-mode {
+      --bg: #040202;
+      --surface: #110707;
+      --surface-hi: #1A0A09;
+      --bezel: #3B1A17;
+      --text: #D85A4A;
+      --muted: #9A3D32;
+      --amber: #D85A4A;
+      --amber-dim: rgba(216, 90, 74, 0.14);
+      --crimson: #9A3D32;
+      --crimson-dim: rgba(154, 61, 50, 0.18);
+      background: var(--bg); color: var(--text); scrollbar-color: #3B1A17 #040202;
+    }
+    body.night-mode ::selection { background: #3B1A17; color: #D85A4A; }
+    body.night-mode img { filter: brightness(0.78) saturate(0.82); }
+    body.night-mode .led { background: #D85A4A; box-shadow: 0 0 8px rgba(216, 90, 74, 0.55); }
+    body.night-mode .hud-pill { background: #150808; border-color: #3B1A17; color: #C54C40; }
+    body.night-mode .hud-pill.sos { background: #210B0A; border-color: #6E2A24; color: #D85A4A; }
+    body.night-mode .hud-pill.night-toggle.active { background: #2A100E; border-color: #9A3D32; color: #D85A4A; box-shadow: inset 0 0 0 1px rgba(216, 90, 74, 0.16); }
+    body.night-mode .sync-badge.live { color: #D85A4A; border-color: #6E2A24; background: rgba(59, 26, 23, 0.55); }
+    body.night-mode .sync-badge.live::before { background: #D85A4A; box-shadow: 0 0 6px rgba(216, 90, 74, 0.6); }
+    body.night-mode .install-strip { background: linear-gradient(180deg, rgba(216, 90, 74, 0.09), rgba(216, 90, 74, 0.02)), var(--surface); border-color: #3B1A17; color: #D85A4A; }
+    body.night-mode .install-strip:active { border-color: #9A3D32; color: #D85A4A; }
+    body.night-mode .btn { background: #2A100E; color: #D85A4A; border-color: #6E2A24; }
+    body.night-mode .btn.ghost { background: var(--surface-hi); color: #B74A3E; border-color: var(--bezel); }
+    body.night-mode .btn.danger { background: #3B1A17; border-color: #7A2F28; color: #D85A4A; }
+    body.night-mode .log-date-badge { border-color: #3B1A17; }
+    body.night-mode .log-memo { color: #B7483D; }
+    body.night-mode .alb-cap { background: linear-gradient(transparent, rgba(4, 2, 2, 0.92)); }
+    body.night-mode .alb-place { color: #D85A4A; }
+    body.night-mode .warn-strip, body.night-mode .wx-sync-strip { border-color: #4A1F1B; background: rgba(59, 26, 23, 0.45); color: #B7483D; }
+    body.night-mode .warn-strip strong { color: #D85A4A; }
+    body.night-mode .gear-row.done { border-color: #3B1A17; background: #160808; }
+    body.night-mode .gear-row.done .g-led { background: #2A100E; border-color: #9A3D32; color: #D85A4A; }
+    body.night-mode .photo-drop { border-color: #4A1F1B; }
+    body.night-mode .prev-del { border-color: #4A1F1B; background: rgba(4, 2, 2, 0.88); color: #D85A4A; }
+    body.night-mode input, body.night-mode select, body.night-mode textarea { background: #080303; border-color: #3B1A17; color: #D85A4A; }
+    body.night-mode input::placeholder, body.night-mode textarea::placeholder { color: #6E2A24; }
+    body.night-mode option { background: #110707; color: #D85A4A; }
+    body.night-mode input[type="date"]::-webkit-calendar-picker-indicator { filter: sepia(1) saturate(6) hue-rotate(315deg) brightness(0.75); opacity: 0.9; }
+    body.night-mode .map-notice { background: radial-gradient(circle at 50% 42%, rgba(216, 90, 74, 0.08), transparent 62%), var(--bg); }
+    body.night-mode .wx-air-ok { color: #B7483D; }
+    body.night-mode .dock { background: rgba(17, 7, 7, 0.96); border-color: #3B1A17; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7); }
+    body.night-mode .modal-bg { background: rgba(2, 0, 0, 0.88); }
+    body.night-mode #pinError, body.night-mode #sosModal .sec-title { color: #D85A4A !important; }
+    @media (max-width: 420px) {
+      .topbar { gap: 6px; }
+      .brand-left { gap: 6px; }
+      .brand-name { font-size: 15px; }
+      .top-actions { gap: 4px; }
+      .hud-pill { padding: 6px 7px; font-size: 10px; }
+      .sync-badge { width: 22px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+    }
   </style>
 </head>
 <body>
+  <script>
+    try {
+      if (localStorage.getItem('lastcamp_ui:night') === '1') {
+        document.documentElement.classList.add('night-mode');
+        document.body.classList.add('night-mode');
+      }
+    } catch (e) {}
+  </script>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
     <defs>
       <symbol id="glyph-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
@@ -410,6 +477,7 @@
       </div>
       <div class="top-actions">
         <span class="sync-badge" id="syncBadge" title="실시간 클라우드 동기화 상태">LOCAL</span>
+        <button type="button" class="hud-pill night-toggle" id="nightModeBtn" aria-pressed="false" title="야간용 저휘도 적색 화면">야간</button>
         <button type="button" class="hud-pill" id="roomPillBtn">단체방 ▾</button>
         <button type="button" class="hud-pill sos" id="sosPillBtn">SOS</button>
       </div>
@@ -503,7 +571,7 @@
         <h2 class="sec-title">KOREA WEATHER</h2>
         <a class="hud-pill" href="prompt:마지막 노멀 캠핑 전국 날씨 최신으로 업데이트해 줘" style="text-decoration:none;">↻ 갱신 요청</a>
       </div>
-      <div class="warn-strip" style="border-color:rgba(217,155,67,0.4); background:rgba(217,155,67,0.08); color:var(--text);">
+      <div class="warn-strip wx-sync-strip">
         <strong style="color:var(--amber);">기준 시각: 2026-12-27 18:15</strong> · 전국 7권역 실측 및 예보 스냅샷 (12/31 목 전국 눈·비 및 강풍 주의!)
       </div>
       <div class="wx-grid" id="weatherGridWrap"></div>
@@ -1795,6 +1863,36 @@
 
       document.getElementById('sosPillBtn').addEventListener('click', () => { document.getElementById('sosGpsText').textContent = ''; document.getElementById('sosModal').classList.add('open'); });
       document.getElementById('closeSosModalBtn').addEventListener('click', () => document.getElementById('sosModal').classList.remove('open'));
+
+      // Night Vision / Red-Lantern toggle (device-local UI preference; never synced)
+      (function setupNightMode() {
+        const NIGHT_KEY = 'lastcamp_ui:night';
+        const nightBtn = document.getElementById('nightModeBtn');
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        let nightOn = false;
+        try { nightOn = localStorage.getItem(NIGHT_KEY) === '1'; } catch (_) {}
+        function applyNightMode(on, persist) {
+          document.body.classList.toggle('night-mode', on);
+          document.documentElement.classList.toggle('night-mode', on);
+          if (nightBtn) {
+            nightBtn.classList.toggle('active', on);
+            nightBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            nightBtn.textContent = on ? '야간 ON' : '야간';
+          }
+          if (themeMeta) themeMeta.setAttribute('content', on ? '#040202' : '#0D0F0E');
+          if (persist) {
+            try {
+              if (on) localStorage.setItem(NIGHT_KEY, '1');
+              else localStorage.removeItem(NIGHT_KEY);
+            } catch (_) {}
+          }
+        }
+        applyNightMode(nightOn, false);
+        if (nightBtn) nightBtn.addEventListener('click', () => {
+          nightOn = !nightOn;
+          applyNightMode(nightOn, true);
+        });
+      })();
 
       // PWA: home-screen install button (native prompt on Android Chrome, guide modal otherwise)
       (function setupInstallPrompt() {
