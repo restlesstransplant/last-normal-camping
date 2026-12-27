@@ -334,13 +334,13 @@
     .wx-air-ok { color: #7CC48A; }
     .wx-air-mid { color: var(--amber); }
 
-    /* Floating 5-Tab Dark Pill Dock */
+    /* Floating 6-Tab Dark Pill Dock */
     .dock-wrap {
       position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom));
       display: flex; justify-content: center; padding: 0 10px; pointer-events: none; z-index: 40;
     }
     .dock {
-      pointer-events: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+      pointer-events: auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
       background: rgba(21, 25, 23, 0.95); border: 1px solid #39403C; border-radius: 999px;
       padding: 5px; width: 100%; max-width: 440px; backdrop-filter: blur(12px);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
@@ -352,6 +352,31 @@
     }
     .dock-btn svg { width: 18px; height: 18px; }
     .dock-btn.active { background: var(--amber-dim); color: var(--amber); }
+
+    /* Regional Campsite Recommendations */
+    .rec-criteria { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+    .rec-criteria span { font-size: 11.5px; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--bezel); border-radius: 999px; padding: 5px 9px; }
+    .rec-region-strip { margin-bottom: 12px; }
+    .rec-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .rec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .rec-card { background: var(--surface); border: 1px solid var(--bezel); border-radius: 13px; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; }
+    .rec-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .rec-badge { display: inline-flex; align-items: center; border: 1px solid var(--bezel); border-radius: 6px; padding: 3px 7px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; line-height: 1.2; color: var(--muted); }
+    .rec-badge.rec-region { color: var(--amber); background: var(--amber-dim); border-color: rgba(217, 155, 67, 0.4); }
+    .rec-badge.owner-public { color: #A7D5AD; background: rgba(124, 196, 138, 0.1); border-color: rgba(124, 196, 138, 0.32); }
+    .rec-badge.owner-private { color: #C9C6BE; background: var(--surface-hi); }
+    .rec-badge.winter-yes { color: #D8C9A9; background: rgba(217, 155, 67, 0.08); border-color: rgba(217, 155, 67, 0.32); }
+    .rec-badge.winter-part { color: #E6B46A; background: rgba(217, 155, 67, 0.1); border-color: rgba(217, 155, 67, 0.4); }
+    .rec-badge.winter-check { color: var(--muted); background: transparent; border-style: dashed; }
+    .rec-name { margin: 0; font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.3; letter-spacing: -0.01em; }
+    .rec-note { margin: 0; font-size: 12.5px; line-height: 1.55; color: #CFCDC5; word-break: keep-all; }
+    .rec-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .rec-tags span { font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--bg); border: 1px solid var(--bezel); border-radius: 6px; padding: 3px 7px; }
+    .rec-actions { display: flex; gap: 7px; margin-top: auto; padding-top: 2px; }
+    .rec-actions .btn { flex: 1; min-height: 40px; white-space: nowrap; }
+    .rec-log-btn { background: var(--amber); color: #11100C; border-color: var(--amber); }
+    .rec-foot { margin: 12px 2px 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); word-break: keep-all; }
+    @media (max-width: 380px) { .rec-actions { flex-direction: column; } }
 
     /* Modals */
     .modal-bg {
@@ -444,6 +469,16 @@
     body.night-mode input[type="date"]::-webkit-calendar-picker-indicator { filter: sepia(1) saturate(6) hue-rotate(315deg) brightness(0.75); opacity: 0.9; }
     body.night-mode .map-notice { background: radial-gradient(circle at 50% 42%, rgba(216, 90, 74, 0.08), transparent 62%), var(--bg); }
     body.night-mode .wx-air-ok { color: #B7483D; }
+    body.night-mode .rec-criteria span { color: #D85A4A; }
+    body.night-mode .rec-note { color: #B7483D; }
+    body.night-mode .rec-tags span { color: #9A3D32; }
+    body.night-mode .rec-badge.rec-region { color: #D85A4A; border-color: #6E2A24; }
+    body.night-mode .rec-badge.owner-public { color: #B7483D; background: rgba(59, 26, 23, 0.35); border-color: #3B1A17; }
+    body.night-mode .rec-badge.owner-private { color: #B7483D; }
+    body.night-mode .rec-badge.winter-yes, body.night-mode .rec-badge.winter-part { color: #D85A4A; background: rgba(59, 26, 23, 0.4); border-color: #3B1A17; }
+    body.night-mode .rec-badge.winter-check { color: #9A3D32; border-color: #3B1A17; }
+    body.night-mode .rec-log-btn { background: #2A100E; color: #D85A4A; border-color: #6E2A24; }
+    body.night-mode .rec-foot { color: #9A3D32; }
     body.night-mode .dock { background: rgba(17, 7, 7, 0.96); border-color: #3B1A17; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7); }
     body.night-mode .modal-bg { background: rgba(2, 0, 0, 0.88); }
     body.night-mode #pinError, body.night-mode #sosModal .sec-title { color: #D85A4A !important; }
@@ -472,6 +507,7 @@
       <symbol id="glyph-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
       <symbol id="glyph-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
       <symbol id="glyph-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+      <symbol id="glyph-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
       <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
     </defs>
   </svg>
@@ -593,7 +629,21 @@
       </div>
     </section>
 
-    <!-- TAB 5: 체크리스트 (겨울 / 여름) -->
+    <!-- TAB 5: 지역별 추천 캠핑장 -->
+    <section class="panel" id="panel-recommend">
+      <div class="sec-bar">
+        <h2 class="sec-title">CAMP PICKS · 지역별 추천</h2>
+        <span class="small muted" id="recCountLbl" style="font-family:var(--font-mono);">19곳</span>
+      </div>
+      <div class="rec-criteria" aria-label="추천 기준">
+        <span>바다뷰 우선</span><span>공공·국립·공단</span><span>장작 불멍</span><span>동계 운영 확인</span>
+      </div>
+      <div class="filter-strip rec-region-strip" id="recRegionStrip" aria-label="지역 선택"></div>
+      <div id="recGridWrap"></div>
+      <p class="rec-foot">운영 기간·요금·장작 규정은 바뀔 수 있어요. 출발 전 예약처 공지와 전화로 한 번 더 확인하세요.</p>
+    </section>
+
+    <!-- TAB 6: 체크리스트 (겨울 / 여름) -->
     <section class="panel" id="panel-gear">
       <div class="seg-tabs" role="tablist" aria-label="계절 선택">
         <button type="button" class="seg-btn active" id="seasonWinterBtn" data-season="winter"><span class="emoji-icon" aria-hidden="true">❄️</span> 겨울 필수</button>
@@ -631,7 +681,7 @@
     </section>
   </div>
 
-  <!-- Floating 4-Tab Dark Pill Dock -->
+  <!-- Floating 6-Tab Dark Pill Dock -->
   <div class="dock-wrap">
     <nav class="dock" role="tablist" aria-label="메인 내비게이션">
       <button type="button" class="dock-btn active" data-tab="logs">
@@ -645,6 +695,10 @@
       <button type="button" class="dock-btn" data-tab="map">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
         <span>지도</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="recommend">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-compass"></use></svg>
+        <span>추천</span>
       </button>
       <button type="button" class="dock-btn" data-tab="weather">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-cloud"></use></svg>
@@ -782,6 +836,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./camp-picks.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1238,7 +1293,7 @@
 
       let activeRoom = sessionStorage.getItem('camp_active_room') || 'group';
       let currentTab = sessionStorage.getItem('camp_active_tab') || 'logs';
-      if (!['logs', 'album', 'map', 'weather', 'gear'].includes(currentTab)) currentTab = 'logs';
+      if (!['logs', 'album', 'map', 'recommend', 'weather', 'gear'].includes(currentTab)) currentTab = 'logs';
       let currentSeason = sessionStorage.getItem('camp_season') || 'winter';
       let logWhoFilter = 'all';
       let albumWhoFilter = 'all';
@@ -1616,7 +1671,13 @@
         `).join('');
       }
 
-      function renderAll() { renderHeader(); renderLogs(); renderAlbum(); renderWeather(); renderMap(); renderGear(); }
+      function renderRecommend() {
+        if (window.CampPicks) window.CampPicks.render({
+          onWrite: function (preset) { openLogModal(null, preset); }
+        });
+      }
+
+      function renderAll() { renderHeader(); renderLogs(); renderAlbum(); renderRecommend(); renderWeather(); renderMap(); renderGear(); }
 
       function parseCoords(raw) {
         const m = String(raw || '').match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
@@ -1663,11 +1724,11 @@
       }
 
       /* ---------- Log Modal ---------- */
-      function openLogModal(editRec) {
+      function openLogModal(editRec, preset) {
         editingLogKey = editRec ? editRec.key : null;
         document.getElementById('logModalTitle').textContent = editRec ? 'EDIT VISIT LOG' : 'NEW VISIT LOG';
-        document.getElementById('logPlaceInput').value = editRec ? editRec.place : '';
-        document.getElementById('logRegionInput').value = editRec ? (editRec.region || '') : '';
+        document.getElementById('logPlaceInput').value = editRec ? editRec.place : (preset && preset.place ? preset.place : '');
+        document.getElementById('logRegionInput').value = editRec ? (editRec.region || '') : (preset && preset.region ? preset.region : '');
         document.getElementById('logCoordsInput').value = (editRec && editRec.lat !== null && editRec.lng !== null) ? `${editRec.lat.toFixed(6)}, ${editRec.lng.toFixed(6)}` : '';
         const t = new Date();
         document.getElementById('logDateInput').value = editRec ? editRec.date : `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
