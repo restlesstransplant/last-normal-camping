@@ -1,4 +1,4 @@
-const CACHE_NAME = 'last-normal-camping-v1';
+const CACHE_NAME = 'last-normal-camping-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

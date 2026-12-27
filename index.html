@@ -94,6 +94,20 @@
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 7px; margin: 12px 0 14px;
     }
+    .install-strip {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; margin: 10px 0 0; padding: 8px 12px; min-height: 38px;
+      background: linear-gradient(180deg, rgba(217, 155, 67, 0.09), rgba(217, 155, 67, 0.03)), var(--surface);
+      color: var(--text); border: 1px solid rgba(217, 155, 67, 0.34); border-radius: 9px;
+      font-family: var(--font-body); font-size: 12px; font-weight: 700; letter-spacing: -0.01em;
+      cursor: pointer;
+    }
+    .install-strip::before {
+      content: ''; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--amber); box-shadow: 0 0 7px rgba(217, 155, 67, 0.8); flex-shrink: 0;
+    }
+    .install-strip:active { transform: scale(0.99); border-color: var(--amber); color: var(--amber); }
+    @media (display-mode: standalone) { #installAppBtn { display: none !important; } }
     .gauge {
       background: var(--surface); border: 1px solid var(--bezel);
       border-radius: 10px; padding: 9px 6px 8px; text-align: center;
@@ -405,6 +419,8 @@
       </div>
     </header>
 
+    <button type="button" id="installAppBtn" class="install-strip">＋ 홈 화면에 앱으로 추가</button>
+
     <div class="cluster" aria-label="캠핑 기록 요약">
       <div class="gauge">
         <span class="gauge-val" id="gLogs">0</span>
@@ -672,6 +688,21 @@
         <button type="button" class="btn ghost" id="sosGpsBtn" style="flex:1;">좌표 확인</button>
       </div>
       <div id="sosGpsText" class="small muted" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Home-Screen Install Guide Modal -->
+  <div class="modal-bg" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="sheet">
+      <div class="sec-bar">
+        <h2 class="sec-title" id="installModalTitle">홈 화면에 앱 추가</h2>
+        <button type="button" class="hud-pill" id="installModalClose">닫기</button>
+      </div>
+      <div id="installGuideBody" style="font-size:13px; line-height:1.7; color:var(--text); margin-bottom:12px;">
+        • <b>안드로이드 (Chrome)</b>: 우측 상단 <b>⋮</b> → <b>앱 설치 / 홈 화면에 추가</b><br/>
+        • <b>아이폰 (Safari)</b>: 화면 아래 <b>공유(□↑)</b> → <b>홈 화면에 추가</b>
+      </div>
+      <button type="button" class="btn" id="installModalConfirm" style="width:100%;">확인</button>
     </div>
   </div>
 
@@ -1768,6 +1799,55 @@
 
       document.getElementById('sosPillBtn').addEventListener('click', () => { document.getElementById('sosGpsText').textContent = ''; document.getElementById('sosModal').classList.add('open'); });
       document.getElementById('closeSosModalBtn').addEventListener('click', () => document.getElementById('sosModal').classList.remove('open'));
+
+      // PWA: home-screen install button (native prompt on Android Chrome, guide modal otherwise)
+      (function setupInstallPrompt() {
+        const btn = document.getElementById('installAppBtn');
+        const modal = document.getElementById('installModal');
+        const closeBtn = document.getElementById('installModalClose');
+        const confirmBtn = document.getElementById('installModalConfirm');
+        const body = document.getElementById('installGuideBody');
+        if (!btn || !modal) return;
+        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        if (isStandalone) { btn.classList.add('hidden'); return; }
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+        });
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          btn.classList.add('hidden');
+          modal.classList.remove('open');
+          toast('홈 화면에 앱이 추가됐어요!');
+        });
+        btn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            try { await deferredPrompt.userChoice; } catch (_) {}
+            deferredPrompt = null;
+            return;
+          }
+          const ua = navigator.userAgent || '';
+          const isIos = /iPhone|iPad|iPod/i.test(ua);
+          const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(ua);
+          if (body) {
+            if (isIos && isInApp) {
+              body.innerHTML = '• 카톡·인스타 안에선 설치 메뉴가 숨겨져 있어요.<br/>• <b>오른쪽 위/아래 메뉴 → Safari로 열기</b>를 누른 뒤,<br/>• <b>화면 아래 공유(□↑) → 홈 화면에 추가</b>를 눌러 주세요!';
+            } else if (isIos) {
+              body.innerHTML = '• <b>아이폰 (Safari)</b>: 화면 아래 <b>공유(□↑)</b> → <b>홈 화면에 추가</b><br/><span style="display:inline-block;margin-top:6px;font-size:12px;color:var(--muted);">추가하면 바탕화면에 아이콘이 생기고 오프라인에서도 바로 열려요!</span>';
+            } else if (isInApp) {
+              body.innerHTML = '• 지금 인앱 브라우저라 설치 메뉴가 숨겨져 있어요.<br/>• <b>안드로이드</b>: 오른쪽 아래/위 <b>⋮ → 다른 브라우저(Chrome)로 열기</b><br/>• <b>아이폰</b>: <b>Safari로 열기 → 공유(□↑) → 홈 화면에 추가</b>';
+            } else {
+              body.innerHTML = '• 크롬 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> (또는 <b>홈 화면에 추가</b>)<br/><span style="display:inline-block;margin-top:6px;font-size:12px;color:var(--muted);">방금 앱을 지운 직후엔 브라우저 쿨다운 때문에 메뉴로 직접 누르면 바로 깔려요!</span>';
+            }
+          }
+          modal.classList.add('open');
+        });
+        const closeInstallModal = () => modal.classList.remove('open');
+        if (closeBtn) closeBtn.addEventListener('click', closeInstallModal);
+        if (confirmBtn) confirmBtn.addEventListener('click', closeInstallModal);
+      })();
       document.getElementById('sosGpsBtn').addEventListener('click', () => {
         const el = document.getElementById('sosGpsText');
         if (!navigator.geolocation) { el.textContent = 'GPS 사용 불가'; return; }
@@ -1787,7 +1867,9 @@
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js').then((reg) => {
+            if (reg && reg.update) reg.update().catch(() => {});
+          }).catch(() => {});
         });
       }
     })();
