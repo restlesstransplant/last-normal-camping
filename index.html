@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0F0E" />
+  <meta name="description" content="마지막 노멀 캠핑 — 캠핑 기록, 사진첩, 체크리스트, 전국 날씨를 한곳에." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="노멀캠핑" />
+  <title>마지막 노멀 캠핑</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css" />
+  <style>
+    /*
+      Night Cockpit HUD — Focused 3-Tab Camping Log
+      1) 기록 (Where we went + Date + Photo)
+      2) 사진첩 (Dedicated Photo Album Grid)
+      3) 체크리스트 (Winter / Summer Essential Checklists)
+      Palette: Deep obsidian (#0D0F0E), matte charcoal (#151917),
+      amber lantern (#D99B43), crimson (#D94B3D) strictly for CO/SOS alerts.
+    */
+    :root {
+      --bg: #0D0F0E;
+      --surface: #151917;
+      --surface-hi: #1D221F;
+      --bezel: #2A302C;
+      --text: #ECEAE3;
+      --muted: #8C928D;
+      --amber: #D99B43;
+      --amber-dim: rgba(217, 155, 67, 0.14);
+      --crimson: #D94B3D;
+      --crimson-dim: rgba(217, 75, 61, 0.14);
+      --font-num: 'Barlow Condensed', 'JetBrains Mono', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Pretendard', monospace;
+      --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100%; overflow-x: hidden; color-scheme: dark;
+    }
+
+    body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .hud { max-width: 780px; margin: 0 auto; padding: 12px 14px 0; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 6px 2px 12px; border-bottom: 1px solid var(--bezel);
+    }
+    .brand-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .led {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--amber); box-shadow: 0 0 8px rgba(217, 155, 67, 0.75); flex-shrink: 0;
+    }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .hud-pill {
+      background: var(--surface-hi); color: var(--text);
+      border: 1px solid var(--bezel); border-radius: 8px;
+      padding: 6px 10px; font-family: var(--font-mono);
+      font-size: 11px; font-weight: 700; cursor: pointer; min-height: 34px;
+    }
+    .hud-pill.sos { background: var(--crimson-dim); border-color: rgba(217, 75, 61, 0.5); color: #FF8E82; }
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--bezel);
+      border-radius: 999px; padding: 5px 7px; min-height: 26px;
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.04em;
+    }
+    .sync-badge::before {
+      content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); flex-shrink: 0;
+    }
+    .sync-badge.live { color: #D8C9A9; border-color: rgba(217, 155, 67, 0.42); background: rgba(217, 155, 67, 0.08); }
+    .sync-badge.live::before { background: var(--amber); box-shadow: 0 0 6px rgba(217, 155, 67, 0.85); }
+
+    .hud-pill:active, .btn:active, .dock-btn:active, .log-card:active, .alb-tile:active, .gear-row:active, .seg-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Compact Cluster Summary */
+    .cluster {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px; margin: 12px 0 14px;
+    }
+    .gauge {
+      background: var(--surface); border: 1px solid var(--bezel);
+      border-radius: 10px; padding: 9px 6px 8px; text-align: center;
+    }
+    .gauge-val {
+      font-family: var(--font-num); font-size: 26px; font-weight: 700;
+      color: var(--amber); line-height: 1; display: block; font-variant-numeric: tabular-nums;
+    }
+    .gauge-lbl { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); margin-top: 4px; display: block; letter-spacing: 0.05em; }
+
+    /* Panels */
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .sec-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .sec-title { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.09em; text-transform: uppercase; margin: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--amber); color: #11100C;
+      border: 1px solid var(--amber); border-radius: 10px;
+      padding: 11px 14px; font-family: var(--font-body);
+      font-size: 13.5px; font-weight: 800; cursor: pointer; min-height: 46px; text-decoration: none;
+    }
+    .btn.ghost { background: var(--surface-hi); color: var(--text); border-color: var(--bezel); }
+    .btn.danger { background: var(--crimson); border-color: var(--crimson); color: #FFFFFF; }
+    .btn.sm { padding: 7px 11px; font-size: 12px; min-height: 36px; border-radius: 8px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+    /* Filter Chips */
+    .filter-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+      margin-bottom: 12px; min-width: 0; -webkit-overflow-scrolling: touch;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--surface); color: var(--muted);
+      border: 1px solid var(--bezel); border-radius: 8px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; min-height: 36px;
+    }
+    .chip.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+
+    /* Visit Log Timeline */
+    .log-list { display: flex; flex-direction: column; gap: 11px; margin-top: 10px; }
+    .log-card {
+      background: var(--surface); border: 1px solid var(--bezel);
+      border-radius: 14px; overflow: hidden; cursor: pointer;
+    }
+    .log-card img { width: 100%; max-height: 250px; object-fit: cover; display: block; background: var(--bg); }
+    .log-body { padding: 13px 14px; }
+    .log-date-badge {
+      display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      color: var(--amber); background: var(--amber-dim); border: 1px solid rgba(217, 155, 67, 0.4);
+      border-radius: 6px; padding: 3px 8px; margin-bottom: 7px; letter-spacing: 0.03em;
+    }
+    .log-place { font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.25; display: block; }
+    .log-region { font-size: 12px; color: var(--muted); margin-top: 3px; display: block; }
+    .log-memo { font-size: 13px; color: #D4D2CA; margin: 8px 0 0; line-height: 1.48; }
+    .tag-pill {
+      display: inline-block; font-family: var(--font-mono); font-size: 10.5px;
+      padding: 2px 7px; border-radius: 6px; background: var(--surface-hi);
+      color: var(--text); border: 1px solid var(--bezel); margin: 8px 4px 0 0;
+    }
+
+    .empty-box {
+      background: var(--surface); border: 1px dashed var(--bezel);
+      border-radius: 13px; padding: 30px 16px; text-align: center;
+      color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 10px;
+    }
+
+    /* Full Photo Album Grid */
+    .album-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 600px) { .album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .alb-tile {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 11px; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--bezel); cursor: pointer;
+      padding: 0; display: block; width: 100%;
+    }
+    .alb-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .alb-cap {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+      padding: 20px 8px 7px; text-align: left;
+    }
+    .alb-place { font-size: 12px; font-weight: 800; color: #FFFFFF; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alb-date { font-family: var(--font-mono); font-size: 10px; color: var(--amber); }
+
+    /* Winter / Summer Segmented Switch */
+    .seg-tabs {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+      background: var(--surface); border: 1px solid var(--bezel);
+      border-radius: 12px; padding: 4px; margin-bottom: 12px;
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--muted);
+      font-family: var(--font-body); font-size: 14px; font-weight: 800;
+      padding: 11px 8px; border-radius: 8px; cursor: pointer; min-height: 44px;
+    }
+    .seg-btn.active { background: var(--amber-dim); color: var(--amber); }
+
+    .panel-box { background: var(--surface); border: 1px solid var(--bezel); border-radius: 13px; padding: 14px; margin-bottom: 10px; }
+    .warn-strip {
+      background: var(--crimson-dim); border: 1px solid rgba(217, 75, 61, 0.45);
+      border-radius: 11px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45;
+      color: #FFB0A8; margin-bottom: 10px;
+    }
+    .warn-strip strong { color: #FF7B6D; }
+    .bar-track { height: 5px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--bezel); margin: 8px 0 4px; }
+    .bar-fill { height: 100%; background: var(--amber); width: 0%; transition: width 0.25s ease; }
+
+    .gear-row {
+      display: flex; align-items: center; gap: 11px; padding: 12px;
+      background: var(--surface); border: 1px solid var(--bezel); border-radius: 10px;
+      margin-bottom: 7px; cursor: pointer; min-height: 50px;
+    }
+    .gear-row.done { border-color: rgba(217, 155, 67, 0.45); background: #171812; }
+    .g-led {
+      width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-size: 12px; font-weight: 900; color: #11100C;
+    }
+    .gear-row.done .g-led { background: var(--amber); border-color: var(--amber); }
+    .g-label { font-size: 14px; font-weight: 700; display: block; }
+    .gear-row.done .g-label { text-decoration: line-through; color: var(--muted); }
+    .g-note { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+    .g-del { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; min-width: 34px; min-height: 34px; }
+
+    .photo-drop {
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; width: 100%; min-height: 112px; margin-top: 6px; padding: 14px;
+      background: var(--bg); border: 1.5px dashed rgba(217, 155, 67, 0.55);
+      border-radius: 12px; text-align: center; cursor: pointer;
+    }
+    .photo-drop input[type="file"] {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: pointer; z-index: 2; padding: 0; margin: 0; border: 0;
+    }
+    .photo-drop:active { transform: scale(0.99); border-color: var(--amber); }
+    .photo-drop-title { font-size: 14px; font-weight: 800; color: var(--amber); }
+    .photo-drop-sub { font-size: 11px; color: var(--muted); }
+    .photo-drop img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 9px; margin-bottom: 6px; }
+    .log-img-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .log-img-grid img { width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; display: block; }
+    .log-img-grid.n1 { grid-template-columns: 1fr; }
+    .log-img-grid.n1 img { aspect-ratio: 16 / 10; max-height: 280px; }
+    .log-img-grid.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .log-img-grid.n2 img { aspect-ratio: 4 / 3; }
+    .preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
+    .prev-box { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--bezel); }
+    .prev-box img { width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; display: block; }
+    .prev-del {
+      position: absolute; top: 5px; right: 5px; width: 26px; height: 26px;
+      border-radius: 999px; border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(13,15,14,0.82); color: #F5F2EB; font-size: 14px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    /* Inputs */
+    input, select, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--bezel);
+      border-radius: 9px; padding: 10px 12px; color: var(--text);
+      font-family: var(--font-body); font-size: 14px; min-height: 44px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    label { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.08em; margin: 11px 0 4px; text-transform: uppercase; }
+    .form-row { display: flex; gap: 8px; align-items: center; }
+
+    /* Map Frame */
+    .map-shell {
+      background: var(--surface); border: 1px solid var(--bezel);
+      border-radius: 13px; overflow: hidden; margin-bottom: 12px;
+    }
+    .map-canvas, .map-notice { width: 100%; height: 260px; display: block; background: var(--bg); }
+    .map-notice {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; padding: 22px 20px; text-align: center;
+      background: radial-gradient(circle at 50% 42%, rgba(217, 155, 67, 0.09), transparent 62%), var(--bg);
+      color: var(--muted); font-size: 12.5px; line-height: 1.55;
+    }
+    .map-notice strong { color: var(--text); font-size: 14px; }
+    .map-notice .map-grid-glyph { font-size: 30px; line-height: 1; color: var(--amber); opacity: 0.9; }
+    .map-cap {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-top: 1px solid var(--bezel);
+    }
+    .pin-row {
+      width: 100%; background: var(--surface); border: 1px solid var(--bezel);
+      border-radius: 11px; padding: 12px 13px; margin-bottom: 7px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      text-align: left; color: var(--text); cursor: pointer; min-height: 50px;
+    }
+    .pin-row.active { border-color: var(--amber); background: var(--amber-dim); }
+    .pin-row:active { transform: scale(0.99); }
+
+    /* Weather Cards */
+    .wx-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .wx-card {
+      background: var(--surface); border: 1px solid var(--bezel);
+      border-radius: 13px; padding: 13px 14px;
+    }
+    .wx-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .wx-region { font-size: 16px; font-weight: 800; color: var(--text); }
+    .wx-cond { font-size: 12px; color: var(--amber); font-weight: 700; margin-top: 2px; }
+    .wx-temp { font-family: var(--font-disp); font-size: 32px; font-weight: 700; line-height: 1; color: var(--text); }
+    .wx-feels { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); text-align: right; margin-top: 3px; }
+    .wx-meta {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--bezel);
+      font-size: 11px; color: var(--muted); font-family: var(--font-mono);
+    }
+    .wx-meta strong { display: block; color: var(--text); font-size: 12px; margin-top: 1px; }
+    .wx-days {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+      margin-top: 9px;
+    }
+    .wx-day {
+      background: var(--bg); border: 1px solid var(--bezel); border-radius: 8px;
+      padding: 6px 4px; text-align: center; font-family: var(--font-mono); font-size: 10px;
+    }
+    .wx-day b { display: block; color: var(--text); font-size: 11px; margin: 2px 0; }
+    .wx-air-ok { color: #7CC48A; }
+    .wx-air-mid { color: var(--amber); }
+
+    /* Floating 5-Tab Dark Pill Dock */
+    .dock-wrap {
+      position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex; justify-content: center; padding: 0 10px; pointer-events: none; z-index: 40;
+    }
+    .dock {
+      pointer-events: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+      background: rgba(21, 25, 23, 0.95); border: 1px solid #39403C; border-radius: 999px;
+      padding: 5px; width: 100%; max-width: 440px; backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    .dock-btn {
+      background: transparent; border: none; border-radius: 999px; color: var(--muted);
+      padding: 9px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: var(--font-body); font-size: 11px; font-weight: 700; cursor: pointer; min-height: 46px;
+    }
+    .dock-btn svg { width: 18px; height: 18px; }
+    .dock-btn.active { background: var(--amber-dim); color: var(--amber); }
+
+    /* Modals */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      z-index: 60; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .sheet {
+      background: var(--surface); border: 1px solid var(--bezel); border-radius: 16px;
+      width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+      padding: 16px 15px calc(18px + env(safe-area-inset-bottom));
+    }
+    .room-btn {
+      width: 100%; background: var(--bg); border: 1px solid var(--bezel); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; min-height: 48px;
+    }
+    .room-btn.active { border-color: var(--amber); color: var(--amber); background: var(--amber-dim); }
+    .opt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .opt-chip {
+      background: var(--bg); border: 1px solid var(--bezel); color: var(--muted);
+      border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 36px;
+    }
+    .opt-chip.selected { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+
+    .kv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--bezel); font-size: 13px; }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-k { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+    .kv-v { font-weight: 700; text-align: right; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
+      transform: translateX(-50%); background: var(--surface-hi); border: 1px solid var(--amber);
+      color: var(--text); padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 80; max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <defs>
+      <symbol id="glyph-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+      <symbol id="glyph-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+      <symbol id="glyph-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="glyph-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+      <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+    </defs>
+  </svg>
+  <div class="hud">
+    <header class="topbar">
+      <div class="brand-left">
+        <span class="led" aria-hidden="true"></span>
+        <div style="min-width:0;">
+          <h1 class="brand-name">마지막 노멀 캠핑</h1>
+          <div style="font-family:var(--font-mono); font-size:9.5px; color:var(--muted); letter-spacing:0.12em;">LAST NORMAL CAMPING</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="sync-badge" id="syncBadge" title="실시간 클라우드 동기화 상태">LOCAL</span>
+        <button type="button" class="hud-pill" id="roomPillBtn">단체방 ▾</button>
+        <button type="button" class="hud-pill sos" id="sosPillBtn">SOS</button>
+      </div>
+    </header>
+
+    <div class="cluster" aria-label="캠핑 기록 요약">
+      <div class="gauge">
+        <span class="gauge-val" id="gLogs">0</span>
+        <span class="gauge-lbl">VISITS</span>
+      </div>
+      <div class="gauge">
+        <span class="gauge-val" id="gPhotos">0</span>
+        <span class="gauge-lbl">PHOTOS</span>
+      </div>
+      <div class="gauge">
+        <span class="gauge-val" id="gPlaces">0</span>
+        <span class="gauge-lbl">PLACES</span>
+      </div>
+    </div>
+
+    <!-- TAB 1: 다녀온 기록 (Home) -->
+    <section class="panel active" id="panel-logs">
+      <button type="button" class="btn" id="openNewLogBtn" style="width:100%;">+ 다녀온 캠핑장 · 날짜 · 사진 기록</button>
+
+      <div class="filter-strip" id="logFilterStrip" style="margin-top:12px;">
+        <button type="button" class="chip active" data-who="all">전체 기록</button>
+        <button type="button" class="chip" data-who="조한범">조한범</button>
+        <button type="button" class="chip" data-who="방기태">방기태</button>
+      </div>
+
+      <div class="sec-bar" style="margin-top:2px;">
+        <h2 class="sec-title">VISIT TIMELINE</h2>
+        <span class="small muted" id="logCountLbl" style="font-family:var(--font-mono);">0건</span>
+      </div>
+
+      <div id="logTimelineWrap"></div>
+    </section>
+
+    <!-- TAB 2: 사진첩 -->
+    <section class="panel" id="panel-album">
+      <div class="sec-bar">
+        <h2 class="sec-title">PHOTO ALBUM</h2>
+        <button type="button" class="hud-pill" id="albumAddBtn">+ 사진 올리기</button>
+      </div>
+
+      <div class="filter-strip" id="albumFilterStrip">
+        <button type="button" class="chip active" data-who="all">전체</button>
+        <button type="button" class="chip" data-who="조한범">조한범</button>
+        <button type="button" class="chip" data-who="방기태">방기태</button>
+      </div>
+
+      <div id="albumGridWrap"></div>
+    </section>
+
+    <!-- TAB 3: 지도 (Pin visited campsites!) -->
+    <section class="panel" id="panel-map">
+      <div class="sec-bar">
+        <h2 class="sec-title">CAMPSITE MAP</h2>
+        <button type="button" class="hud-pill" id="mapAddLogBtn">+ 핀 기록</button>
+      </div>
+
+      <div class="map-shell">
+        <div id="naverMap" class="map-canvas hidden" aria-label="다녀온 캠핑장 지도"></div>
+        <div id="mapNotice" class="map-notice">
+          <span class="map-grid-glyph" aria-hidden="true">◎</span>
+          <strong>네이버 지도로 바로 열기</strong>
+          <span>아래 <b style="color:var(--text);">PINNED PLACES</b>에서 장소를 누르면<br />해당 좌표의 네이버 지도 링크가 연결됩니다.</span>
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">통합 다중 핀 지도는 네이버 클라우드 플랫폼 키<br />(<code style="color:var(--amber);">NAVER_MAP_CLIENT_ID</code>) 추가 시 자동 활성화됩니다.</span>
+        </div>
+        <div class="map-cap">
+          <div style="min-width:0;">
+            <strong id="mapCapTitle" style="font-size:14px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">기본 지도 (서울)</strong>
+            <span id="mapCapSub" class="small muted" style="font-family:var(--font-mono); font-size:10.5px;">아래 다녀온 장소를 눌러 핀으로 이동</span>
+          </div>
+          <a id="mapOpenLink" class="btn sm ghost" href="https://m.map.naver.com/map.naver?lng=126.997083&lat=37.550263&pinTitle=%EC%84%9C%EC%9A%B8&level=11" target="_blank" rel="noopener" style="flex-shrink:0;">네이버 지도</a>
+        </div>
+      </div>
+
+      <div class="sec-bar" style="margin-top:8px;">
+        <h3 class="sec-title">PINNED PLACES</h3>
+        <span class="small muted" id="mapPinCount" style="font-family:var(--font-mono);">0곳</span>
+      </div>
+      <div id="mapPinList"></div>
+    </section>
+
+    <!-- TAB 4: 전국 캠핑 날씨 -->
+    <section class="panel" id="panel-weather">
+      <div class="sec-bar">
+        <h2 class="sec-title">KOREA WEATHER</h2>
+        <a class="hud-pill" href="prompt:마지막 노멀 캠핑 전국 날씨 최신으로 업데이트해 줘" style="text-decoration:none;">↻ 갱신 요청</a>
+      </div>
+      <div class="warn-strip" style="border-color:rgba(217,155,67,0.4); background:rgba(217,155,67,0.08); color:var(--text);">
+        <strong style="color:var(--amber);">기준 시각: 2026-12-27 18:15</strong> · 전국 7권역 실측 및 예보 스냅샷 (12/31 목 전국 눈·비 및 강풍 주의!)
+      </div>
+      <div class="wx-grid" id="weatherGridWrap"></div>
+      <div class="panel-box" style="margin-top:12px; font-size:11.5px; color:var(--muted); line-height:1.6;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <a class="btn sm ghost" href="https://www.weather.go.kr/" target="_blank" rel="noopener">기상청</a>
+          <a class="btn sm ghost" href="https://www.windy.com/?36.5,127.8,7" target="_blank" rel="noopener">Windy 바람 지도</a>
+        </div>
+        <div><a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener" style="color:var(--muted);">&#xF8FF; Weather</a> · <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener" style="color:var(--muted);">AirKorea · 한국환경공단</a></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 체크리스트 (겨울 / 여름) -->
+    <section class="panel" id="panel-gear">
+      <div class="seg-tabs" role="tablist" aria-label="계절 선택">
+        <button type="button" class="seg-btn active" id="seasonWinterBtn" data-season="winter">❄️ 겨울 필수</button>
+        <button type="button" class="seg-btn" id="seasonSummerBtn" data-season="summer">☀️ 여름 필수</button>
+      </div>
+
+      <div id="winterWarnBox" class="warn-strip">
+        <strong>동계 안전 필수:</strong> 취침 중 부탄가스 히터 금지(CO 중독). 가스캔 분리 후 DC 탄소매트 + 동계 침낭 + CO 경보기!
+      </div>
+
+      <div class="panel-box">
+        <div class="sec-bar" style="margin-bottom:4px;">
+          <h2 class="sec-title" id="gearSummaryText">WINTER · 0 / 0</h2>
+          <button type="button" class="hud-pill" id="gearResetTriggerBtn">RESET</button>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="gearProgressFill"></div></div>
+        <div id="gearResetConfirm" class="warn-strip hidden" style="margin-top:10px; margin-bottom:0;">
+          현재 계절 체크 표시를 모두 해제할까요? (추가한 항목은 남습니다.)
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn sm ghost" id="gearResetCancelBtn">취소</button>
+            <button type="button" class="btn sm danger" id="gearResetDoBtn">초기화</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="gearListWrap"></div>
+
+      <div class="panel-box" style="margin-top:12px;">
+        <h3 class="sec-title" id="addGearTitle" style="margin-bottom:6px;">ADD WINTER ITEM</h3>
+        <div class="form-row">
+          <input id="newGearName" type="text" placeholder="항목 이름 입력 (예: 침낭 라이너, 모기장)" />
+          <button type="button" class="btn" id="addGearBtn" style="flex-shrink:0;">추가</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating 4-Tab Dark Pill Dock -->
+  <div class="dock-wrap">
+    <nav class="dock" role="tablist" aria-label="메인 내비게이션">
+      <button type="button" class="dock-btn active" data-tab="logs">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-flag"></use></svg>
+        <span>기록</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="album">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-image"></use></svg>
+        <span>사진첩</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="map">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
+        <span>지도</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="weather">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-cloud"></use></svg>
+        <span>날씨</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="gear">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>
+        <span>체크</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- New / Edit Visit Log Modal -->
+  <div class="modal-bg" id="logModal">
+    <div class="sheet">
+      <div class="sec-bar">
+        <h2 class="sec-title" id="logModalTitle">NEW VISIT LOG</h2>
+        <button type="button" class="hud-pill" id="closeLogModalBtn">닫기</button>
+      </div>
+
+      <label for="logPlaceInput">캠핑장 / 차박 장소 이름 *</label>
+      <input id="logPlaceInput" type="text" placeholder="예: 영종씨사이드파크, 태안 학암포, 북한산" />
+
+      <label for="logRegionInput">지역 / 위치 (선택)</label>
+      <input id="logRegionInput" type="text" placeholder="예: 인천 중구, 충남 태안, 강원 평창" />
+
+      <label for="logCoordsInput">지도 핀 좌표 (선택 · GPS 버튼 자동 입력)</label>
+      <div class="form-row">
+        <input id="logCoordsInput" type="text" placeholder="예: 37.550263, 126.997083" />
+        <button type="button" class="btn sm ghost" id="logGpsPinBtn" style="flex-shrink:0;">📍 내 위치</button>
+      </div>
+
+      <div class="form-row">
+        <div style="flex:1;">
+          <label for="logDateInput">다녀온 날짜 *</label>
+          <input id="logDateInput" type="date" />
+        </div>
+        <div style="flex:1;">
+          <label for="logNightsInput">일정</label>
+          <select id="logNightsInput">
+            <option value="당일">당일</option>
+            <option value="1박" selected>1박</option>
+            <option value="2박">2박</option>
+            <option value="3박+">3박+</option>
+          </select>
+        </div>
+      </div>
+
+      <label>함께 간 멤버</label>
+      <div class="opt-chips" id="logMemberChips"></div>
+
+      <label>사진 (최대 6장 · 자동 압축)</label>
+      <div class="photo-drop" id="logPhotoDrop">
+        <input id="logPhotoInput" type="file" accept="image/*" multiple />
+        <span class="photo-drop-title" id="logDropTitle">＋ 캠핑 사진 선택 (최대 6장)</span>
+        <span class="photo-drop-sub" id="logDropSub">한 번에 최대 6장 고르거나 하나씩 추가하세요</span>
+      </div>
+      <div id="logPreviewGrid" class="preview-grid hidden"></div>
+
+      <label for="logMemoInput">메모 (날씨, 자리, 기분)</label>
+      <textarea id="logMemoInput" placeholder="예: 바람 강했음, C구역 뷰 최고, 장작 잘 탐"></textarea>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="saveLogBtn" style="flex:1;">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Viewer Modal -->
+  <div class="modal-bg" id="viewerModal">
+    <div class="sheet">
+      <div class="sec-bar">
+        <h2 class="sec-title" id="viewerTitle">VISIT DETAIL</h2>
+        <button type="button" class="hud-pill" id="closeViewerBtn">닫기</button>
+      </div>
+      <div id="viewerBody"></div>
+    </div>
+  </div>
+
+  <!-- Room Switcher Modal -->
+  <div class="modal-bg" id="roomModal">
+    <div class="sheet">
+      <div class="sec-bar">
+        <h2 class="sec-title">SWITCH CHANNEL</h2>
+        <button type="button" class="hud-pill" id="closeRoomModalBtn">닫기</button>
+      </div>
+      <div id="roomList"></div>
+      <div id="pinBox" class="hidden" style="margin-top:10px;">
+        <label for="pinInput" id="pinLabel">4-DIGIT PIN (초기 0000)</label>
+        <div class="form-row">
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="0000" />
+          <button type="button" class="btn" id="pinSubmitBtn" style="flex-shrink:0;">입장</button>
+        </div>
+        <p class="small" style="color:#FF8E82; margin:6px 0 0;" id="pinError"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOS Modal -->
+  <div class="modal-bg" id="sosModal">
+    <div class="sheet">
+      <div class="sec-bar">
+        <h2 class="sec-title" style="color:#FF8E82;">SOS · 119 EMERGENCY</h2>
+        <button type="button" class="hud-pill" id="closeSosModalBtn">닫기</button>
+      </div>
+      <div class="warn-strip">
+        <strong>두통 · 어지럼증 · 구토 즉시:</strong> CO 중독 의심! 불·가스 끄고 모든 문을 열어 환기한 뒤 밖으로 나와 119에 신고하세요.
+      </div>
+      <div class="kv-row"><span class="kv-k">응급 / 화재 / 산악</span><span class="kv-v">119</span></div>
+      <div class="kv-row"><span class="kv-k">해양경찰</span><span class="kv-v">122 / 119</span></div>
+      <div class="kv-row"><span class="kv-k">가스 누출</span><span class="kv-v">1544-4500</span></div>
+      <div class="btn-row">
+        <a class="btn danger" href="tel:119" style="flex:1;">119 전화</a>
+        <button type="button" class="btn ghost" id="sosGpsBtn" style="flex:1;">좌표 확인</button>
+      </div>
+      <div id="sosGpsText" class="small muted" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= PWA live sync · camp: keys ONLY =================
+         public.crew_kv + Storage bucket climb-photos/camping/
+         - All SELECT / UPSERT / DELETE / Realtime filters stay inside camp: keys.
+         - Hiking prefixes (mb:, um:, hs:, gc:, ug:, m100:, s:) are never read or written.
+         - Public publishable key only; no service_role secret ever goes in the page. */
+      const SUPABASE_URL = 'https://frglvgtlxffpmtpghkrn.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_yW8H35UwAgA9JZAHelgMpQ_YgwvhGlH';
+      const PHOTO_BUCKET = 'climb-photos';
+      const CREW_TABLE = 'crew_kv';
+      const CAMP_PREFIX = 'camp:';
+      const PHOTO_DIR = 'camping';
+      const DIRTY_KEY = 'lnc:dirtyOps';       // local-only bookkeeping (never synced)
+      const BOOTSTRAP_FLAG = 'lnc:syncedOnce'; // local-only bookkeeping (never synced)
+
+      // Drop a Naver Cloud Platform Maps key here to turn on the embedded multi-pin map.
+      const NAVER_MAP_CLIENT_ID = '';
+
+      let sbClient = null;
+      let liveSyncUp = false;
+      let isApplyingRemote = false;
+      let liveChannel = null;
+      let refreshTimer = null;
+      let retryTimer = null;
+      let realtimeRetryTimer = null;
+      let photoRetryTimer = null;
+      let photoMigrating = false;
+      let syncListenersBound = false;
+      const pendingOps = new Map(); // campKey -> { type: 'upsert' | 'delete', value? }
+
+      const _origGetItem = Storage.prototype.getItem;
+      const _origSetItem = Storage.prototype.setItem;
+      const _origRemoveItem = Storage.prototype.removeItem;
+
+      function isCampKey(k) { return typeof k === 'string' && k.indexOf(CAMP_PREFIX) === 0; }
+      function isDataUrl(v) { return typeof v === 'string' && v.indexOf('data:') === 0; }
+      function hasEmbeddedPhoto(v) { return typeof v === 'string' && v.indexOf('data:image') !== -1; }
+
+      function scheduleLiveRefresh() {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => { try { renderAll(); } catch (_) {} }, 120);
+      }
+
+      function setSyncBadge(state) {
+        const el = document.getElementById('syncBadge');
+        if (!el) return;
+        el.classList.toggle('live', state === 'live');
+        el.textContent = state === 'live' ? 'SYNC ON' : 'LOCAL';
+        el.title = state === 'live' ? 'Supabase 실시간 동기화 중' : '이 기기에만 저장 (오프라인 모드)';
+      }
+
+      function readDirtyOps() {
+        try { return JSON.parse(_origGetItem.call(window.localStorage, DIRTY_KEY) || '{}') || {}; }
+        catch (_) { return {}; }
+      }
+      function writeDirtyOps(map) {
+        try { _origSetItem.call(window.localStorage, DIRTY_KEY, JSON.stringify(map)); } catch (_) {}
+      }
+      function markDirty(key, type) {
+        if (!isCampKey(key)) return;
+        const map = readDirtyOps();
+        map[key] = type;
+        writeDirtyOps(map);
+      }
+      function clearDirty(key) {
+        const map = readDirtyOps();
+        if (Object.prototype.hasOwnProperty.call(map, key)) { delete map[key]; writeDirtyOps(map); }
+      }
+
+      async function pushOp(key, op) {
+        if (!sbClient || !isCampKey(key) || !op) return false;
+        if (op.type === 'upsert' && hasEmbeddedPhoto(op.value)) return false; // wait for Storage upload
+        try {
+          if (op.type === 'delete') {
+            const { error } = await sbClient.from(CREW_TABLE).delete()
+              .eq('key', key).like('key', 'camp:%');
+            if (error) throw error;
+          } else {
+            const { error } = await sbClient.from(CREW_TABLE).upsert(
+              { key, value: String(op.value), updated_at: new Date().toISOString() },
+              { onConflict: 'key' }
+            );
+            if (error) throw error;
+          }
+          return true;
+        } catch (_) { return false; }
+      }
+
+      function scheduleRetry() {
+        if (retryTimer) return;
+        retryTimer = setTimeout(() => { retryTimer = null; flushPendingOps(); }, 12000);
+      }
+      function schedulePhotoUpgrade() {
+        if (photoRetryTimer) return;
+        photoRetryTimer = setTimeout(() => { photoRetryTimer = null; migrateLocalPhotosToCloud(); }, 2500);
+      }
+
+      async function flushPendingOps() {
+        if (!sbClient || !pendingOps.size) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        for (const [key, op] of Array.from(pendingOps.entries())) {
+          if (!isCampKey(key)) { pendingOps.delete(key); continue; }
+          if (op.type === 'upsert' && hasEmbeddedPhoto(op.value)) { schedulePhotoUpgrade(); continue; }
+          const ok = await pushOp(key, op);
+          if (ok && pendingOps.get(key) === op) { pendingOps.delete(key); clearDirty(key); }
+          if (!ok) { scheduleRetry(); break; }
+        }
+      }
+
+      function queueLocalChange(key, op) {
+        if (!isCampKey(key) || !op) return;
+        markDirty(key, op.type);
+        pendingOps.set(key, op);
+        if (op.type === 'upsert' && hasEmbeddedPhoto(op.value)) { schedulePhotoUpgrade(); return; }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) { scheduleRetry(); return; }
+        pushOp(key, op).then(ok => {
+          if (ok && pendingOps.get(key) === op) { pendingOps.delete(key); clearDirty(key); }
+          else if (!ok) scheduleRetry();
+        });
+      }
+
+      function loadDirtyOpsIntoQueue() {
+        const map = readDirtyOps();
+        Object.keys(map).forEach(key => {
+          if (!isCampKey(key) || pendingOps.has(key)) return;
+          if (map[key] === 'delete') { pendingOps.set(key, { type: 'delete' }); return; }
+          const val = _origGetItem.call(window.localStorage, key);
+          if (val === null) pendingOps.set(key, { type: 'delete' });
+          else pendingOps.set(key, { type: 'upsert', value: val });
+        });
+      }
+
+      // Intercept camp:* localStorage writes/deletes from the page (never other prefixes).
+      Storage.prototype.setItem = function (k, v) {
+        _origSetItem.call(this, k, v);
+        if (this === window.localStorage && isCampKey(k) && !isApplyingRemote) {
+          queueLocalChange(k, { type: 'upsert', value: String(v) });
+        }
+      };
+      Storage.prototype.removeItem = function (k) {
+        _origRemoveItem.call(this, k);
+        if (this === window.localStorage && isCampKey(k) && !isApplyingRemote) {
+          queueLocalChange(k, { type: 'delete' });
+        }
+      };
+
+      function applyRemoteSet(key, value) {
+        if (!isCampKey(key) || pendingOps.has(key)) return;
+        const cur = _origGetItem.call(window.localStorage, key);
+        if (cur === value || hasEmbeddedPhoto(cur)) return; // keep unsynced local photos
+        isApplyingRemote = true;
+        try { _origSetItem.call(window.localStorage, key, value); } catch (_) {}
+        isApplyingRemote = false;
+        scheduleLiveRefresh();
+      }
+      function applyRemoteDelete(key) {
+        if (!isCampKey(key) || pendingOps.has(key)) return;
+        if (_origGetItem.call(window.localStorage, key) === null) return;
+        isApplyingRemote = true;
+        try { _origRemoveItem.call(window.localStorage, key); } catch (_) {}
+        isApplyingRemote = false;
+        scheduleLiveRefresh();
+      }
+
+      async function initialPullFromCloud() {
+        if (!sbClient) { setSyncBadge('local'); return; }
+        try {
+          // Server-side prefix filter: only camp: rows can ever leave the database.
+          const { data, error } = await sbClient.from(CREW_TABLE)
+            .select('key,value').like('key', 'camp:%');
+          if (error) throw error;
+          const remote = {};
+          (data || []).forEach(r => { if (r && isCampKey(r.key)) remote[r.key] = r.value; });
+          let changed = false;
+          isApplyingRemote = true;
+          try {
+            Object.keys(remote).forEach(k => {
+              const cur = _origGetItem.call(window.localStorage, k);
+              if (pendingOps.has(k) || cur === remote[k] || hasEmbeddedPhoto(cur)) return;
+              try { _origSetItem.call(window.localStorage, k, remote[k]); changed = true; } catch (_) {}
+            });
+          } finally { isApplyingRemote = false; }
+
+          // One-time bootstrap of pre-existing local camp: data on this browser.
+          if (_origGetItem.call(window.localStorage, BOOTSTRAP_FLAG) !== '1') {
+            const localOnly = [];
+            for (let i = 0; i < window.localStorage.length; i++) {
+              const k = window.localStorage.key(i);
+              if (!k || !isCampKey(k) || Object.prototype.hasOwnProperty.call(remote, k) || pendingOps.has(k)) continue;
+              localOnly.push(k);
+            }
+            for (const k of localOnly) {
+              const v = _origGetItem.call(window.localStorage, k);
+              if (v === null) continue;
+              if (hasEmbeddedPhoto(v)) { schedulePhotoUpgrade(); continue; }
+              const op = { type: 'upsert', value: v };
+              pendingOps.set(k, op); markDirty(k, 'upsert');
+              const ok = await pushOp(k, op);
+              if (ok && pendingOps.get(k) === op) { pendingOps.delete(k); clearDirty(k); }
+            }
+            try { _origSetItem.call(window.localStorage, BOOTSTRAP_FLAG, '1'); } catch (_) {}
+          }
+          if (changed) scheduleLiveRefresh();
+          flushPendingOps();
+          schedulePhotoUpgrade();
+        } catch (_) {
+          if (!liveSyncUp) setSyncBadge('local');
+          scheduleRetry();
+        }
+      }
+
+      function loadSupabaseSdk(cb) {
+        if (window.supabase && typeof window.supabase.createClient === 'function') { cb(); return; }
+        if (document.getElementById('supabaseSdkLoader')) return;
+        const s = document.createElement('script');
+        s.id = 'supabaseSdkLoader';
+        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+        s.onload = () => cb();
+        document.head.appendChild(s);
+      }
+
+      function scheduleRealtimeRetry() {
+        if (realtimeRetryTimer) return;
+        realtimeRetryTimer = setTimeout(() => { realtimeRetryTimer = null; connectRealtime(); }, 10000);
+      }
+
+      function connectRealtime() {
+        if (!sbClient || liveChannel) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) { setSyncBadge('local'); return; }
+        try {
+          liveChannel = sbClient.channel('camp_kv_live_v1')
+            .on('postgres_changes', {
+              event: '*', schema: 'public', table: CREW_TABLE,
+              filter: 'key=like.camp:%' // Realtime server-side prefix filter
+            }, (payload) => {
+              const evt = payload && payload.eventType;
+              if (evt === 'DELETE') {
+                const oldKey = payload.old && payload.old.key;
+                if (oldKey) applyRemoteDelete(oldKey);
+              } else if (payload && payload.new) {
+                applyRemoteSet(payload.new.key, payload.new.value);
+              }
+            })
+            .subscribe((status) => {
+              if (status === 'SUBSCRIBED') {
+                liveSyncUp = true;
+                setSyncBadge('live');
+                flushPendingOps();
+                schedulePhotoUpgrade();
+              } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                liveSyncUp = false;
+                setSyncBadge('local');
+                if (liveChannel) { try { sbClient.removeChannel(liveChannel); } catch (_) {} }
+                liveChannel = null;
+                scheduleRealtimeRetry();
+              }
+            });
+        } catch (_) {
+          liveSyncUp = false;
+          setSyncBadge('local');
+          scheduleRealtimeRetry();
+        }
+      }
+
+      function initLiveSync() {
+        setSyncBadge('local');
+        loadDirtyOpsIntoQueue();
+        if (!syncListenersBound) {
+          syncListenersBound = true;
+          window.addEventListener('online', () => {
+            if (!sbClient) initLiveSync();
+            else { connectRealtime(); flushPendingOps(); schedulePhotoUpgrade(); }
+          });
+          window.addEventListener('offline', () => { liveSyncUp = false; setSyncBadge('local'); });
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') { flushPendingOps(); schedulePhotoUpgrade(); }
+          });
+        }
+        if (!sbClient) {
+          if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+            if (typeof navigator !== 'undefined' && navigator.onLine !== false) {
+              loadSupabaseSdk(() => { if (!sbClient) initLiveSync(); });
+            }
+            return;
+          }
+          try {
+            sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+              auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+              realtime: { params: { eventsPerSecond: 5 } }
+            });
+          } catch (_) { sbClient = null; setSyncBadge('local'); return; }
+        }
+        connectRealtime();
+        initialPullFromCloud();
+        flushPendingOps();
+      }
+
+      function dataUrlToBlob(dataUrl) {
+        try {
+          const parts = String(dataUrl || '').split(',');
+          if (parts.length < 2) return null;
+          const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+          const bin = atob(parts[1]);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return new Blob([arr], { type: mime });
+        } catch (_) { return null; }
+      }
+
+      async function uploadCampPhoto(room, ts, idx, dataUrl) {
+        if (!sbClient || !dataUrl) return '';
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return '';
+        const blob = dataUrlToBlob(dataUrl);
+        if (!blob) return '';
+        try {
+          const safeRoom = String(room || 'group').replace(/[^a-zA-Z0-9_-]/g, '') || 'group';
+          const path = `${PHOTO_DIR}/${safeRoom}-${ts}-${idx}.jpg`;
+          const { error } = await sbClient.storage.from(PHOTO_BUCKET).upload(path, blob, {
+            contentType: 'image/jpeg', upsert: true, cacheControl: '31536000'
+          });
+          if (error) return '';
+          const { data } = sbClient.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+          return (data && data.publicUrl) || '';
+        } catch (_) { return ''; }
+      }
+
+      async function uploadPendingPhotos(imgs, room, ts) {
+        const out = new Array(imgs.length);
+        await Promise.all(imgs.map(async (src, idx) => {
+          if (!isDataUrl(src)) { out[idx] = src; return; }
+          const url = await uploadCampPhoto(room, ts, idx, src);
+          out[idx] = url || src; // offline/failure: keep local data URL as graceful fallback
+        }));
+        return out;
+      }
+
+      async function migrateLocalPhotosToCloud() {
+        if (!sbClient || photoMigrating) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        photoMigrating = true;
+        try {
+          const keys = [];
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (k && k.indexOf('camp:photo:') === 0 && hasEmbeddedPhoto(_origGetItem.call(window.localStorage, k))) keys.push(k);
+          }
+          for (const key of keys) {
+            const raw = _origGetItem.call(window.localStorage, key);
+            if (!raw) continue;
+            let rec;
+            try { rec = JSON.parse(raw); } catch (_) { continue; }
+            const imgs = Array.isArray(rec.imgs) ? rec.imgs.filter(Boolean).slice(0, 6) : (rec.img ? [rec.img] : []);
+            if (!imgs.some(isDataUrl)) continue;
+            const m = key.match(/^camp:photo:([^:]+):/);
+            const room = (m && m[1]) || activeRoom;
+            const ts = rec.ts || Date.now();
+            const uploaded = await uploadPendingPhotos(imgs, room, ts);
+            if (uploaded.some((u, i) => u !== imgs[i])) {
+              rec.imgs = uploaded;
+              rec.img = uploaded[0] || '';
+              // Regular write -> sync interceptor upserts the now-URL-only record.
+              window.localStorage.setItem(key, JSON.stringify(rec));
+            }
+          }
+        } finally { photoMigrating = false; }
+      }
+
+      const ROOMS = [
+        { id: 'group', name: '공용 단체방', short: '단체방', isGroup: true },
+        { id: 'hb', name: '조한범', short: '조한범', isGroup: false },
+        { id: 'gt', name: '방기태', short: '방기태', isGroup: false }
+      ];
+      const MEMBERS = ['조한범', '방기태'];
+
+      const WINTER_GEAR = [
+        // 안전 · 난방 · 취침
+        { id: 'w-co', label: '일산화탄소(CO) 경보기 (2개 권장)', note: '동계 차박·텐트 필수, 배터리 확인' },
+        { id: 'w-bag', label: '동계 침낭 (영하권 대응)', note: '컴포트 온도 확인' },
+        { id: 'w-liner', label: '침낭 라이너 · 이너 시트', note: '보온력 2~5°C 보강' },
+        { id: 'w-mat', label: 'DC 탄소매트 (또는 전기장판)', note: '파워뱅크 직결 취침 메인 난방' },
+        { id: 'w-rmat', label: '발포/자충 매트 (R-value 4+)', note: '바닥 냉기 완벽 차단' },
+        { id: 'w-hotpack', label: '핫팩 · 발열팩 넉넉히', note: '손발·침낭 발끝·비상용' },
+        { id: 'w-pillow', label: '캠핑 베개 · 여분 담요', note: '목·어깨 보온' },
+        { id: 'w-insul', label: '창문 뽁뽁이 · 은박 단열매트', note: '차박 유리 크기에 밀착 고정' },
+        { id: 'w-ext', label: '소형 소화기 · 구급키트', note: '화기·화상·응급 비상 대비' },
+        // 프레지오 · 전력
+        { id: 'w-eco', label: '에코플로우 리버 맥스 (576Wh)', note: '출발 전 만충 확인' },
+        { id: 'w-cable', label: '12V 시거잭 · 충전 케이블', note: '주행 중 리버 맥스 보충용' },
+        { id: 'w-chock', label: '통고무 고임목 대(L)', note: '경사 낮은 쪽 뒷바퀴 받침' },
+        { id: 'w-lpg', label: '프레지오 LPG 200km 리셋 체크', note: '게이지 고장 대비 주유 거리 기록' },
+        { id: 'w-reel', label: '캠핑 릴선 · 멀티탭', note: '동계 600W 제한 사이트 주의' },
+        // 화기 · 취사
+        { id: 'w-st310', label: '소토 ST-310 버너', note: '동계 점화·다리 점검' },
+        { id: 'w-adapter', label: '이소가스(OD) 변환 어댑터', note: '영하권 기화력 보완' },
+        { id: 'w-gas', label: '이소가스 · 부탄가스 여분', note: '취침 전 반드시 분리 보관' },
+        { id: 'w-pit', label: '화로대 · 방염포 · 삼각대', note: '데크 보호·화재 예방' },
+        { id: 'w-wood', label: '마른 장작 · 착화제 · 토치', note: '불멍 후 완전 소화 필수' },
+        { id: 'w-gloves', label: '내열 가죽 장갑 · 집게', note: '장작·뜨거운 코펠 화상 주의' },
+        { id: 'w-thermos', label: '보온병 · 따뜻한 물', note: '야간·새벽 저체온 예방' },
+        { id: 'w-cook', label: '코펠 · 식기 · 수저 · 텀블러', note: '따뜻한 국물·라면 대비' },
+        // 의류 · 동계 산행
+        { id: 'w-down', label: '우모복 · 패딩 · 바람막이', note: '해풍·야간 체감온도 대비' },
+        { id: 'w-thermal', label: '내복 · 플리스 · 울 양말(여분)', note: '발한·젖음 대비 여분 필수' },
+        { id: 'w-beanie', label: '비니 · 넥워머 · 방한 장갑', note: '체온 손실 큰 머리·목 보온' },
+        { id: 'w-crampon', label: '아이젠 · 스패츠 · 등산스틱', note: '겨울 산행·결빙 구간 대비' },
+        // 텐트 · 조명 · 위생
+        { id: 'w-tent', label: '텐트 · 폴대 · 스틸 팩 · 망치', note: '언 땅·강풍 대비 튼튼한 팩' },
+        { id: 'w-headlamp', label: '헤드랜턴 · 스트링라이트 · 건전지', note: '추위에 배터리 빨리 닳음' },
+        { id: 'w-chair', label: '캠핑 체어 · 테이블', note: '접이식 2인 세팅' },
+        { id: 'w-trash', label: '쓰레기봉투 · 물티슈 · 휴지', note: '머문 자리는 깨끗하게' }
+      ];
+
+      const SUMMER_GEAR = [
+        // 그늘 · 텐트 · 타프
+        { id: 's-tarp', label: '타프 · 폴대 · 스트링 · 스토퍼', note: '강한 햇빛·소나기 그늘 차단' },
+        { id: 's-tent', label: '메쉬 텐트 / 이너텐트', note: '통풍·모기 차단 핵심' },
+        { id: 's-peg', label: '여분 팩 · 망치 · 수리킷', note: '돌풍·폭우 대비 단단히 고정' },
+        { id: 's-ground', label: '방수포 (그라운드시트)', note: '습기·빗물 역류 차단' },
+        { id: 's-chair', label: '캠핑 체어 · 테이블', note: '통풍 잘되는 메쉬 체어 추천' },
+        // 냉방 · 환기 · 침구
+        { id: 's-fan', label: '서큘레이터 · 무선 선풍기', note: '열대야 환기 필수' },
+        { id: 's-coolmat', label: '쿨매트 · 인견/얇은 이불', note: '새벽 체온 저하 방지' },
+        { id: 's-mat', label: '에어매트 / 자충매트 · 베개', note: '지면 열기·습기 차단' },
+        { id: 's-screen', label: '차박 모기장 (트렁크/창문)', note: '차문 열고 잘 때 벌레 차단' },
+        // 보냉 · 식수 · 취사
+        { id: 's-icebox', label: '아이스박스 · 하드 쿨러', note: '식재료 변질 방지' },
+        { id: 's-icepack', label: '아이스팩 · 얼음물 넉넉히', note: '미리 냉동해서 출발' },
+        { id: 's-water', label: '식수 · 이온음료 · 전해질 분말', note: '탈수·열사병 예방' },
+        { id: 's-st310', label: '소토 ST-310 · 부탄가스', note: '직사광선 피해서 그늘 보관' },
+        { id: 's-cook', label: '코펠 · 식기 · 수저 · 도마/칼', note: '간편 조리 세팅' },
+        { id: 's-wash', label: '설거지통 · 친환경 세제 · 수세미', note: '음식물 냄새·벌레 방지' },
+        // 벌레 · 자외선 · 우천
+        { id: 's-mosquito', label: '모기향 · 전자모기채 · 모기장', note: '해 질 녘 필수' },
+        { id: 's-repel', label: '벌레 기피제 (이카리딘/DEET)', note: '산·계곡 진드기·모기 대비' },
+        { id: 's-bite', label: '벌레 물린 약 · 연고 · 밴드', note: '알레르기·상처 응급 대비' },
+        { id: 's-sun', label: '선크림 · 립밤 (SPF)', note: '2~3시간마다 덧바르기' },
+        { id: 's-hat', label: '선글라스 · 모자 · 쿨토시', note: '강한 자외선 차단' },
+        { id: 's-rain', label: '우의 · 판초 · 방수 팩', note: '여름 국지성 호우 대비' },
+        // 의류 · 물놀이 · 위생
+        { id: 's-clothes', label: '속건성 티셔츠 · 여분 옷', note: '땀·비에 젖었을 때 바로 교체' },
+        { id: 's-sandal', label: '아쿠아슈즈 · 슬리퍼', note: '계곡·해변 이동 편함' },
+        { id: 's-towel', label: '속건 스포츠 타월 · 샤워용품', note: '물놀이·땀 닦기' },
+        { id: 's-wet', label: '물티슈 · 휴지 · 손소독제', note: '식사·위생 기본' },
+        // 전력 · 조명 · 차량
+        { id: 's-eco', label: '에코플로우 리버 맥스 (576Wh)', note: '선풍기·냉장고·폰 충전' },
+        { id: 's-cable', label: '충전 케이블 · 멀티탭 · 릴선', note: '누전 주의(빗물 차단)' },
+        { id: 's-lantern', label: '헤드랜턴 · LED 벌레퇴치 랜턴', note: '웜톤/황색등은 벌레 덜 꼬임' },
+        { id: 's-chock', label: '고임목 대(L) · 수평계', note: '프레지오 경사 주차 안전' },
+        { id: 's-trash', label: '대형 쓰레기봉투 · 분리수거백', note: '음식물 밀봉 보관 필수' }
+      ];
+
+      let activeRoom = sessionStorage.getItem('camp_active_room') || 'group';
+      let currentTab = sessionStorage.getItem('camp_active_tab') || 'logs';
+      if (!['logs', 'album', 'map', 'weather', 'gear'].includes(currentTab)) currentTab = 'logs';
+      let currentSeason = sessionStorage.getItem('camp_season') || 'winter';
+      let logWhoFilter = 'all';
+      let albumWhoFilter = 'all';
+      let activePinKey = null;
+      let lastMapSrc = 'embed/googlemap/37.550263,126.997083,10';
+      let pendingRoomId = null;
+      let pendingPhotos = [];
+      let selectedLogMembers = [];
+      let editingLogKey = null;
+
+      function getLS(k, f) { try { const v = localStorage.getItem(k); return v === null ? f : v; } catch (e) { return f; } }
+      function setLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function rmLS(k) { try { localStorage.removeItem(k); } catch (e) {} }
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function getCustomSeasonGear(season) {
+        try {
+          return JSON.parse(getLS('camp:custom_gear_ids:' + season, '[]'))
+            .map(id => { const r = getLS('camp:gear_custom:' + id, ''); return r ? JSON.parse(r) : null; })
+            .filter(Boolean);
+        } catch (e) { return []; }
+      }
+      function getSeasonGear(season) {
+        return (season === 'winter' ? WINTER_GEAR : SUMMER_GEAR).concat(getCustomSeasonGear(season));
+      }
+
+      // Unified reader for all camp:photo:<room>:<siteId>:<ts> entries
+      function getAllRoomLogs(roomId) {
+        const pfx = 'camp:photo:' + (roomId || activeRoom) + ':';
+        const out = [];
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(pfx)) {
+              const r = localStorage.getItem(k);
+              if (r) {
+                const d = JSON.parse(r);
+                out.push({
+                  key: k,
+                  place: d.place || '기록된 캠핑장',
+                  region: d.region || '',
+                  lat: typeof d.lat === 'number' ? d.lat : null,
+                  lng: typeof d.lng === 'number' ? d.lng : null,
+                  date: d.date || '',
+                  nights: d.nights || '',
+                  members: d.members || [],
+                  memo: d.memo || '',
+                  imgs: Array.isArray(d.imgs) ? d.imgs.filter(Boolean).slice(0, 6) : (d.img ? [d.img] : []),
+                  img: (Array.isArray(d.imgs) && d.imgs[0]) ? d.imgs[0] : (d.img || ''),
+                  ts: d.ts || 0
+                });
+              }
+            }
+          }
+        } catch (e) {}
+        return out.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts - a.ts));
+      }
+
+      function renderHeader() {
+        const room = ROOMS.find(r => r.id === activeRoom) || ROOMS[0];
+        document.getElementById('roomPillBtn').textContent = room.short + ' ▾';
+        const logs = getAllRoomLogs(activeRoom);
+        const photos = logs.reduce((sum, l) => sum + ((l.imgs && l.imgs.length) ? l.imgs.length : (l.img ? 1 : 0)), 0);
+        const places = new Set(logs.map(l => l.place.trim())).size;
+
+        document.getElementById('gLogs').textContent = logs.length;
+        document.getElementById('gPhotos').textContent = photos;
+        document.getElementById('gPlaces').textContent = places;
+      }
+
+      let naverMap = null;
+      let naverMarkers = [];
+      let naverLoading = false;
+
+      function hasNaverMapKey() { return NAVER_MAP_CLIENT_ID.trim().length > 0; }
+
+      function initNaverMap() {
+        if (naverMap || !window.naver || !window.naver.maps) return;
+        const canvas = document.getElementById('naverMap');
+        const notice = document.getElementById('mapNotice');
+        if (!canvas) return;
+        canvas.classList.remove('hidden');
+        if (notice) notice.classList.add('hidden');
+        naverMap = new window.naver.maps.Map(canvas, {
+          center: new window.naver.maps.LatLng(37.550263, 126.997083),
+          zoom: 10,
+          mapTypeControl: false,
+          zoomControl: false,
+          scaleControl: false,
+          mapDataControl: false
+        });
+        renderMap();
+      }
+
+      function ensureNaverMap() {
+        if (!hasNaverMapKey()) return;
+        if (window.naver && window.naver.maps) { initNaverMap(); return; }
+        if (naverLoading) return;
+        naverLoading = true;
+        const script = document.createElement('script');
+        script.id = 'naverMapSdk';
+        script.async = true;
+        script.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + encodeURIComponent(NAVER_MAP_CLIENT_ID.trim());
+        script.onload = () => { naverLoading = false; initNaverMap(); };
+        script.onerror = () => {
+          naverLoading = false;
+          const notice = document.getElementById('mapNotice');
+          if (notice) notice.innerHTML = '<strong>네이버 지도를 불러오지 못했습니다</strong><span>키를 확인하거나 아래 <b>네이버 지도</b> 링크를 사용해 주세요.</span>';
+        };
+        document.head.appendChild(script);
+      }
+
+      function drawNaverMarkers(pinned) {
+        if (!naverMap || !window.naver || !window.naver.maps) return;
+        naverMarkers.forEach(m => { try { m.setMap(null); } catch (_) {} });
+        naverMarkers = [];
+        pinned.forEach(rec => {
+          const marker = new window.naver.maps.Marker({
+            position: new window.naver.maps.LatLng(rec.lat, rec.lng),
+            map: naverMap,
+            title: rec.place
+          });
+          window.naver.maps.Event.addListener(marker, 'click', () => focusMapPin(rec));
+          naverMarkers.push(marker);
+        });
+        if (pinned.length) {
+          const cur = pinned.find(p => p.key === activePinKey) || pinned[0];
+          naverMap.setZoom(14);
+          naverMap.panTo(new window.naver.maps.LatLng(cur.lat, cur.lng));
+        }
+      }
+
+      function focusMapPin(rec) {
+        const titleEl = document.getElementById('mapCapTitle');
+        const subEl = document.getElementById('mapCapSub');
+        const linkEl = document.getElementById('mapOpenLink');
+        if (!rec || rec.lat === null || rec.lng === null) return;
+        activePinKey = rec.key;
+        const latStr = Number(rec.lat).toFixed(6);
+        const lngStr = Number(rec.lng).toFixed(6);
+        titleEl.textContent = rec.place;
+        subEl.textContent = `${rec.date || '날짜 미입력'}${rec.region ? ' · ' + rec.region : ''}`;
+        linkEl.href = `https://m.map.naver.com/map.naver?lng=${lngStr}&lat=${latStr}&pinTitle=${encodeURIComponent(rec.place)}&level=12`;
+        if (naverMap && window.naver && window.naver.maps) {
+          naverMap.setZoom(14);
+          naverMap.panTo(new window.naver.maps.LatLng(rec.lat, rec.lng));
+        }
+      }
+
+      function renderMap() {
+        const logs = getAllRoomLogs(activeRoom);
+        const pinned = logs.filter(l => l.lat !== null && l.lng !== null);
+        document.getElementById('mapPinCount').textContent = `${pinned.length}곳`;
+        if (hasNaverMapKey() && currentTab === 'map') ensureNaverMap();
+        if (naverMap) drawNaverMarkers(pinned);
+
+        if (pinned.length && (!activePinKey || !pinned.find(p => p.key === activePinKey))) {
+          focusMapPin(pinned[0]);
+        }
+
+        const list = document.getElementById('mapPinList');
+        if (!pinned.length) {
+          list.innerHTML = `<div class="empty-box">아직 지도 핀이 찍힌 캠핑장이 없습니다.<br>기록 작성할 때 <strong>📍 내 위치</strong> 버튼을 누르거나<br>좌표를 입력하면 여기에 핀 목록이 쌓입니다!</div>`;
+          return;
+        }
+
+        list.innerHTML = pinned.map(rec => `
+          <button type="button" class="pin-row ${rec.key === activePinKey ? 'active' : ''}" data-pin-key="${esc(rec.key)}">
+            <span style="min-width:0;">
+              <strong style="font-size:14.5px; display:block;">📍 ${esc(rec.place)}</strong>
+              <span class="small muted">${esc(rec.date || '')}${rec.region ? ' · ' + esc(rec.region) : ''}</span>
+            </span>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--amber); flex-shrink:0;">PIN</span>
+          </button>
+        `).join('');
+
+        list.querySelectorAll('[data-pin-key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-pin-key');
+            const rec = pinned.find(p => p.key === key);
+            if (!rec) return;
+            focusMapPin(rec);
+            list.querySelectorAll('.pin-row').forEach(r => r.classList.toggle('active', r.getAttribute('data-pin-key') === key));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function renderLogs() {
+        const all = getAllRoomLogs(activeRoom);
+        const filtered = all.filter(l => logWhoFilter === 'all' || (l.members || []).includes(logWhoFilter));
+        document.getElementById('logCountLbl').textContent = `${filtered.length}건`;
+
+        const wrap = document.getElementById('logTimelineWrap');
+        if (!filtered.length) {
+          wrap.innerHTML = `<div class="empty-box">아직 남겨진 캠핑 기록이 없습니다.<br>위 <strong>+ 다녀온 캠핑장 · 날짜 · 사진 기록</strong> 버튼으로<br>어디 다녀왔는지 날짜와 사진을 남겨 보세요!</div>`;
+          return;
+        }
+
+        wrap.innerHTML = `<div class="log-list">${filtered.map(l => {
+          const imgs = (l.imgs && l.imgs.length) ? l.imgs : (l.img ? [l.img] : []);
+          const gridCls = imgs.length === 1 ? 'n1' : (imgs.length === 2 ? 'n2' : '');
+          const mediaHtml = imgs.length
+            ? `<div class="log-img-grid ${gridCls}">${imgs.map(src => `<img src="${src}" alt="${esc(l.place)}" loading="lazy" />`).join('')}</div>`
+            : '';
+          return `
+          <article class="log-card" data-view-log="${esc(l.key)}">
+            ${mediaHtml}
+            <div class="log-body">
+              <span class="log-date-badge">📅 ${esc(l.date || '날짜 미입력')}${l.nights ? ' · ' + esc(l.nights) : ''}</span>
+              <strong class="log-place">${esc(l.place)}</strong>
+              ${l.region ? `<span class="log-region">📍 ${esc(l.region)}</span>` : ''}
+              <div>${(l.members || []).map(m => `<span class="tag-pill">${esc(m)}</span>`).join('')}</div>
+              ${l.memo ? `<p class="log-memo">${esc(l.memo)}</p>` : ''}
+            </div>
+          </article>`;
+        }).join('')}</div>`;
+
+        wrap.querySelectorAll('[data-view-log]').forEach(el => {
+          el.addEventListener('click', () => openViewer(el.getAttribute('data-view-log')));
+        });
+      }
+
+      function renderAlbum() {
+        const allLogs = getAllRoomLogs(activeRoom).filter(l => albumWhoFilter === 'all' || (l.members || []).includes(albumWhoFilter));
+        const items = [];
+        allLogs.forEach(l => {
+          const imgs = (l.imgs && l.imgs.length) ? l.imgs : (l.img ? [l.img] : []);
+          imgs.forEach(src => items.push({ key: l.key, place: l.place, date: l.date, src }));
+        });
+        const wrap = document.getElementById('albumGridWrap');
+
+        if (!items.length) {
+          wrap.innerHTML = `<div class="empty-box">아직 올라온 사진이 없습니다.<br><strong>+ 사진 올리기</strong>로 장작·텐트·바다 사진을 모아 보세요!</div>`;
+          return;
+        }
+
+        wrap.innerHTML = `<div class="album-grid">${items.map(it => `
+          <button type="button" class="alb-tile" data-view-log="${esc(it.key)}">
+            <img src="${it.src}" alt="${esc(it.place)}" />
+            <span class="alb-cap">
+              <span class="alb-place">${esc(it.place)}</span>
+              <span class="alb-date">${esc(it.date)}</span>
+            </span>
+          </button>
+        `).join('')}</div>`;
+
+        wrap.querySelectorAll('[data-view-log]').forEach(el => {
+          el.addEventListener('click', () => openViewer(el.getAttribute('data-view-log')));
+        });
+      }
+
+      function openViewer(key) {
+        const rec = getAllRoomLogs(activeRoom).find(l => l.key === key);
+        if (!rec) return;
+        document.getElementById('viewerTitle').textContent = rec.date || 'VISIT LOG';
+        const vImgs = (rec.imgs && rec.imgs.length) ? rec.imgs : (rec.img ? [rec.img] : []);
+        document.getElementById('viewerBody').innerHTML = `
+          ${vImgs.map(src => `<img src="${src}" alt="${esc(rec.place)}" style="width:100%; max-height:360px; object-fit:cover; border-radius:11px; margin-bottom:10px;" />`).join('')}
+          <span class="log-date-badge">📅 ${esc(rec.date || '날짜 미입력')}${rec.nights ? ' · ' + esc(rec.nights) : ''}</span>
+          <h3 style="font-size:20px; margin:4px 0;">${esc(rec.place)}</h3>
+          ${rec.region ? `<div class="small muted">📍 ${esc(rec.region)}</div>` : ''}
+          <div style="margin-top:6px;">${(rec.members || []).map(m => `<span class="tag-pill">${esc(m)}</span>`).join('')}</div>
+          ${rec.memo ? `<p style="font-size:13.5px; line-height:1.5; margin:12px 0 0; background:var(--bg); border:1px solid var(--bezel); border-radius:10px; padding:11px 12px;">${esc(rec.memo)}</p>` : ''}
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" class="btn sm ghost" id="editViewerLogBtn" style="flex:1;">수정</button>
+            <button type="button" class="btn sm danger" id="delViewerLogBtn" style="flex:1;">삭제</button>
+          </div>
+        `;
+        document.getElementById('editViewerLogBtn').addEventListener('click', () => {
+          document.getElementById('viewerModal').classList.remove('open');
+          openLogModal(rec);
+        });
+        document.getElementById('delViewerLogBtn').addEventListener('click', () => {
+          rmLS(rec.key);
+          document.getElementById('viewerModal').classList.remove('open');
+          toast('기록을 삭제했습니다.');
+          renderAll();
+        });
+        document.getElementById('viewerModal').classList.add('open');
+      }
+
+      function renderGear() {
+        document.getElementById('seasonWinterBtn').classList.toggle('active', currentSeason === 'winter');
+        document.getElementById('seasonSummerBtn').classList.toggle('active', currentSeason === 'summer');
+        document.getElementById('winterWarnBox').classList.toggle('hidden', currentSeason !== 'winter');
+        document.getElementById('addGearTitle').textContent = currentSeason === 'winter' ? 'ADD WINTER ITEM' : 'ADD SUMMER ITEM';
+
+        const list = getSeasonGear(currentSeason);
+        let done = 0;
+        list.forEach(g => { if (getLS('camp:gear:' + g.id, '0') === '1') done++; });
+        const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+
+        document.getElementById('gearSummaryText').textContent = `${currentSeason === 'winter' ? 'WINTER' : 'SUMMER'} · ${done} / ${list.length} (${pct}%)`;
+        document.getElementById('gearProgressFill').style.width = pct + '%';
+
+        const wrap = document.getElementById('gearListWrap');
+        wrap.innerHTML = list.map(g => {
+          const on = getLS('camp:gear:' + g.id, '0') === '1';
+          const isC = String(g.id).startsWith('cg-');
+          return `
+            <div class="gear-row ${on ? 'done' : ''}" role="checkbox" aria-checked="${on}" data-gear-id="${esc(g.id)}">
+              <span class="g-led">${on ? '✓' : ''}</span>
+              <span style="flex:1; min-width:0;">
+                <span class="g-label">${esc(g.label)}</span>
+                ${g.note ? `<span class="g-note">${esc(g.note)}</span>` : ''}
+              </span>
+              ${isC ? `<button type="button" class="g-del" data-del-gear="${esc(g.id)}">×</button>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        wrap.querySelectorAll('[data-gear-id]').forEach(row => row.addEventListener('click', (e) => {
+          if (e.target.closest('[data-del-gear]')) return;
+          const id = row.getAttribute('data-gear-id');
+          setLS('camp:gear:' + id, getLS('camp:gear:' + id, '0') === '1' ? '0' : '1');
+          renderHeader(); renderGear();
+        }));
+        wrap.querySelectorAll('[data-del-gear]').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = b.getAttribute('data-del-gear');
+          setLS('camp:custom_gear_ids:' + currentSeason, JSON.stringify(getCustomSeasonGear(currentSeason).map(x => x.id).filter(x => x !== id)));
+          rmLS('camp:gear_custom:' + id); rmLS('camp:gear:' + id); toast('항목 삭제됨'); renderAll();
+        }));
+      }
+
+      const KOREA_WEATHER = [
+        { name: '서울 · 수도권', cond: '눈', now: -2, feels: -3, hi: -1, lo: -13, wind: 6, pop: 65, pm: '좋음 (15/24)', pmOk: true, sun: '07:45 / 17:20',
+          days: [['12/28', '눈', '1/-4°'], ['12/29', '맑음', '1/-6°'], ['12/31', '눈 78%', '1/-7°'], ['1/1', '강추위', '-7/-13°']] },
+        { name: '인천 · 서해안', cond: '구름 많음', now: 0, feels: -4, hi: 1, lo: -11, wind: 15, pop: 79, pm: '보통 (16/50)', pmOk: false, sun: '07:46 / 17:22',
+          days: [['12/28', '눈', '2/-4°'], ['12/29', '맑음', '1/-5°'], ['12/31', '눈 83%', '2/-7°'], ['1/1', '맑음', '-7/-13°']] },
+        { name: '강원 평창', cond: '구름 많음', now: -6, feels: -7, hi: -5, lo: -15, wind: 8, pop: 30, pm: '좋음 (8/9)', pmOk: true, sun: '07:39 / 17:15',
+          days: [['12/28', '눈날림', '-1/-6°'], ['12/29', '맑음', '-2/-9°'], ['12/31', '눈 74%', '2/-3°'], ['1/1', '극한파', '-3/-17°']] },
+        { name: '충청 태안', cond: '구름 많음', now: 1, feels: -6, hi: 2, lo: -7, wind: 20, pop: 91, pm: '보통 (6/33)', pmOk: false, sun: '07:46 / 17:25',
+          days: [['12/28', '이슬비', '3/0°'], ['12/29', '구름조금', '3/-2°'], ['12/31', '눈·비 87%', '4/-3°'], ['1/1', '강풍', '-3/-7°']] },
+        { name: '전라 광주', cond: '구름 많음', now: 0, feels: 0, hi: 1, lo: -8, wind: 5, pop: 86, pm: '좋음 (9/12)', pmOk: true, sun: '07:39 / 17:27',
+          days: [['12/28', '눈날림', '7/0°'], ['12/29', '구름조금', '4/-2°'], ['12/31', '비 91%', '7/2°'], ['1/1', '눈날림', '2/-4°']] },
+        { name: '경상 부산', cond: '대체로 맑음', now: 0, feels: -1, hi: 1, lo: -6, wind: 6, pop: 0, pm: '좋음 (12/13)', pmOk: true, sun: '07:30 / 17:18',
+          days: [['12/28', '구름조금', '6/-1°'], ['12/29', '맑음', '4/-2°'], ['12/31', '비 89%', '9/2°'], ['1/1', '강풍', '4/-6°']] },
+        { name: '제주', cond: '강풍', now: 5, feels: -3, hi: 5, lo: 3, wind: 27, pop: 83, pm: '좋음 (13/23)', pmOk: true, sun: '07:36 / 17:33',
+          days: [['12/28', '강풍·비', '9/5°'], ['12/29', '구름조금', '8/4°'], ['12/31', '비·강풍', '14/7°'], ['1/1', '이슬비', '7/2°']] }
+      ];
+
+      function renderWeather() {
+        const wrap = document.getElementById('weatherGridWrap');
+        if (!wrap) return;
+        wrap.innerHTML = KOREA_WEATHER.map(w => `
+          <article class="wx-card">
+            <div class="wx-top">
+              <div>
+                <div class="wx-region">${esc(w.name)}</div>
+                <div class="wx-cond">${esc(w.cond)} · 강수 ${w.pop}%</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="wx-temp">${w.now}°</div>
+                <div class="wx-feels">체감 ${w.feels}° · ${w.lo}°/${w.hi}°</div>
+              </div>
+            </div>
+            <div class="wx-meta">
+              <div>바람<strong>${w.wind} km/h</strong></div>
+              <div>미세먼지<strong class="${w.pmOk ? 'wx-air-ok' : 'wx-air-mid'}">${esc(w.pm)}</strong></div>
+              <div>일출/일몰<strong>${esc(w.sun)}</strong></div>
+            </div>
+            <div class="wx-days">
+              ${w.days.map(d => `<div class="wx-day"><span>${d[0]}</span><b>${d[1]}</b><span>${d[2]}</span></div>`).join('')}
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function renderAll() { renderHeader(); renderLogs(); renderAlbum(); renderWeather(); renderMap(); renderGear(); }
+
+      function parseCoords(raw) {
+        const m = String(raw || '').match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+        if (!m) return { lat: null, lng: null };
+        const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+        if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return { lat: null, lng: null };
+        return { lat, lng };
+      }
+
+      function renderLogPreviews() {
+        const grid = document.getElementById('logPreviewGrid');
+        const dropTitle = document.getElementById('logDropTitle');
+        const dropSub = document.getElementById('logDropSub');
+        const dropBox = document.getElementById('logPhotoDrop');
+        if (!pendingPhotos.length) {
+          grid.classList.add('hidden');
+          grid.innerHTML = '';
+          dropBox.classList.remove('hidden');
+          dropTitle.textContent = '＋ 캠핑 사진 선택 (최대 6장)';
+          dropSub.textContent = '한 번에 최대 6장 고르거나 하나씩 추가하세요';
+          return;
+        }
+        grid.classList.remove('hidden');
+        grid.innerHTML = pendingPhotos.map((src, idx) => `
+          <div class="prev-box">
+            <img src="${src}" alt="사진 ${idx + 1}" />
+            <button type="button" class="prev-del" data-rm-photo="${idx}" aria-label="사진 삭제">×</button>
+          </div>
+        `).join('');
+        grid.querySelectorAll('[data-rm-photo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-rm-photo'), 10);
+            pendingPhotos.splice(idx, 1);
+            renderLogPreviews();
+          });
+        });
+        if (pendingPhotos.length >= 6) {
+          dropBox.classList.add('hidden');
+        } else {
+          dropBox.classList.remove('hidden');
+          dropTitle.textContent = `＋ 사진 더 추가 (${pendingPhotos.length}/6)`;
+          dropSub.textContent = `최대 ${6 - pendingPhotos.length}장 더 올릴 수 있어요`;
+        }
+      }
+
+      /* ---------- Log Modal ---------- */
+      function openLogModal(editRec) {
+        editingLogKey = editRec ? editRec.key : null;
+        document.getElementById('logModalTitle').textContent = editRec ? 'EDIT VISIT LOG' : 'NEW VISIT LOG';
+        document.getElementById('logPlaceInput').value = editRec ? editRec.place : '';
+        document.getElementById('logRegionInput').value = editRec ? (editRec.region || '') : '';
+        document.getElementById('logCoordsInput').value = (editRec && editRec.lat !== null && editRec.lng !== null) ? `${editRec.lat.toFixed(6)}, ${editRec.lng.toFixed(6)}` : '';
+        const t = new Date();
+        document.getElementById('logDateInput').value = editRec ? editRec.date : `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
+        document.getElementById('logNightsInput').value = (editRec && editRec.nights) ? editRec.nights : '1박';
+        document.getElementById('logMemoInput').value = editRec ? (editRec.memo || '') : '';
+        document.getElementById('logPhotoInput').value = '';
+
+        pendingPhotos = editRec
+          ? ((editRec.imgs && editRec.imgs.length) ? editRec.imgs.slice(0, 6) : (editRec.img ? [editRec.img] : []))
+          : [];
+        document.getElementById('logPhotoInput').value = '';
+        renderLogPreviews();
+
+        selectedLogMembers = editRec ? [...(editRec.members || [])] : (activeRoom === 'group' ? [...MEMBERS] : [(ROOMS.find(r => r.id === activeRoom) || {}).name].filter(Boolean));
+        const mc = document.getElementById('logMemberChips');
+        mc.innerHTML = MEMBERS.map(m => `<button type="button" class="opt-chip ${selectedLogMembers.includes(m) ? 'selected' : ''}" data-lm="${esc(m)}">${esc(m)}</button>`).join('');
+        mc.querySelectorAll('[data-lm]').forEach(b => b.addEventListener('click', () => {
+          const m = b.getAttribute('data-lm');
+          if (selectedLogMembers.includes(m)) { selectedLogMembers = selectedLogMembers.filter(x => x !== m); b.classList.remove('selected'); }
+          else { selectedLogMembers.push(m); b.classList.add('selected'); }
+        }));
+
+        document.getElementById('logModal').classList.add('open');
+      }
+
+      document.getElementById('logPhotoInput').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const remain = 6 - pendingPhotos.length;
+        if (remain <= 0) {
+          toast('사진은 최대 6장까지 올릴 수 있어요!');
+          e.target.value = '';
+          return;
+        }
+        const picked = files.slice(0, remain);
+        if (files.length > remain) toast('최대 6장까지만 반영됩니다.');
+        Promise.all(picked.map(f => new Promise(resolve => {
+          const r = new FileReader();
+          r.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, 1200 / img.width);
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * scale);
+              c.height = Math.round(img.height * scale);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              resolve(c.toDataURL('image/jpeg', 0.82));
+            };
+            img.onerror = () => resolve('');
+            img.src = r.result;
+          };
+          r.onerror = () => resolve('');
+          r.readAsDataURL(f);
+        }))).then(compressed => {
+          compressed.filter(Boolean).forEach(src => { if (pendingPhotos.length < 6) pendingPhotos.push(src); });
+          renderLogPreviews();
+        });
+        e.target.value = '';
+      });
+
+      document.getElementById('logGpsPinBtn').addEventListener('click', () => {
+        const inp = document.getElementById('logCoordsInput');
+        if (!navigator.geolocation) { toast('위치 기능을 사용할 수 없습니다.'); return; }
+        toast('현재 위치(GPS) 받아오는 중...');
+        navigator.geolocation.getCurrentPosition(
+          p => {
+            inp.value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`;
+            toast('현재 좌표 핀을 입력했어요!');
+          },
+          () => { toast('위치 권한을 확인하지 못했습니다.'); },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+
+      document.getElementById('saveLogBtn').addEventListener('click', async () => {
+        const place = document.getElementById('logPlaceInput').value.trim();
+        if (!place) { toast('캠핑장 이름을 입력해 주세요.'); return; }
+        const saveBtn = document.getElementById('saveLogBtn');
+        if (saveBtn.disabled) return;
+        const coords = parseCoords(document.getElementById('logCoordsInput').value);
+        const oldRec = editingLogKey ? (() => { try { return JSON.parse(getLS(editingLogKey, 'null') || 'null'); } catch (_) { return null; } })() : null;
+        const ts = (oldRec && oldRec.ts) ? oldRec.ts : Date.now();
+        const key = editingLogKey || ('camp:photo:' + activeRoom + ':visit:' + ts);
+
+        let imgs = pendingPhotos.slice(0, 6);
+        let offlineFallback = 0;
+        if (imgs.some(isDataUrl)) {
+          saveBtn.disabled = true; saveBtn.textContent = '사진 업로드 중...';
+          imgs = await uploadPendingPhotos(imgs, activeRoom, ts);
+          offlineFallback = imgs.filter(isDataUrl).length;
+          saveBtn.disabled = false; saveBtn.textContent = '저장하기';
+        }
+        const rec = {
+          ts,
+          place,
+          region: document.getElementById('logRegionInput').value.trim(),
+          lat: coords.lat,
+          lng: coords.lng,
+          date: document.getElementById('logDateInput').value,
+          nights: document.getElementById('logNightsInput').value,
+          members: selectedLogMembers,
+          memo: document.getElementById('logMemoInput').value.trim(),
+          imgs,
+          img: imgs[0] || ''
+        };
+        try {
+          setLS(key, JSON.stringify(rec));
+          document.getElementById('logModal').classList.remove('open');
+          toast(offlineFallback
+            ? '기기에 저장됨 · 연결되면 사진 자동 업로드'
+            : (editingLogKey ? '기록을 수정했습니다.' : '기록과 날짜를 저장했습니다!'));
+          renderAll();
+        } catch (err) {
+          toast('저장 공간이 부족합니다.');
+        }
+      });
+
+      /* ---------- Navigation & Controls ---------- */
+      function setTab(tab) {
+        currentTab = tab; sessionStorage.setItem('camp_active_tab', tab);
+        document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+        document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+        if (tab === 'weather') renderWeather();
+        if (tab === 'map') renderMap();
+        window.scrollTo({ top: 0 });
+      }
+      document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => setTab(b.getAttribute('data-tab'))));
+
+      document.getElementById('openNewLogBtn').addEventListener('click', () => openLogModal(null));
+      document.getElementById('albumAddBtn').addEventListener('click', () => openLogModal(null));
+      document.getElementById('mapAddLogBtn').addEventListener('click', () => openLogModal(null));
+      document.getElementById('closeLogModalBtn').addEventListener('click', () => document.getElementById('logModal').classList.remove('open'));
+      document.getElementById('closeViewerBtn').addEventListener('click', () => document.getElementById('viewerModal').classList.remove('open'));
+
+      document.querySelectorAll('#logFilterStrip .chip').forEach(c => c.addEventListener('click', () => {
+        logWhoFilter = c.getAttribute('data-who');
+        document.querySelectorAll('#logFilterStrip .chip').forEach(x => x.classList.toggle('active', x === c));
+        renderLogs();
+      }));
+      document.querySelectorAll('#albumFilterStrip .chip').forEach(c => c.addEventListener('click', () => {
+        albumWhoFilter = c.getAttribute('data-who');
+        document.querySelectorAll('#albumFilterStrip .chip').forEach(x => x.classList.toggle('active', x === c));
+        renderAlbum();
+      }));
+
+      ['seasonWinterBtn', 'seasonSummerBtn'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          currentSeason = document.getElementById(id).getAttribute('data-season');
+          sessionStorage.setItem('camp_season', currentSeason);
+          document.getElementById('gearResetConfirm').classList.add('hidden');
+          renderHeader(); renderGear();
+        });
+      });
+
+      document.getElementById('addGearBtn').addEventListener('click', () => {
+        const inp = document.getElementById('newGearName');
+        const label = inp.value.trim(); if (!label) { toast('항목 이름을 입력하세요.'); return; }
+        const id = 'cg-' + Date.now();
+        const ids = JSON.parse(getLS('camp:custom_gear_ids:' + currentSeason, '[]'));
+        ids.push(id);
+        setLS('camp:custom_gear_ids:' + currentSeason, JSON.stringify(ids));
+        setLS('camp:gear_custom:' + id, JSON.stringify({ id, label, note: '직접 추가' }));
+        inp.value = ''; toast('추가 완료'); renderAll();
+      });
+
+      document.getElementById('gearResetTriggerBtn').addEventListener('click', () => document.getElementById('gearResetConfirm').classList.remove('hidden'));
+      document.getElementById('gearResetCancelBtn').addEventListener('click', () => document.getElementById('gearResetConfirm').classList.add('hidden'));
+      document.getElementById('gearResetDoBtn').addEventListener('click', () => {
+        getSeasonGear(currentSeason).forEach(g => setLS('camp:gear:' + g.id, '0'));
+        document.getElementById('gearResetConfirm').classList.add('hidden');
+        toast('초기화 완료'); renderAll();
+      });
+
+      document.getElementById('roomPillBtn').addEventListener('click', () => {
+        pendingRoomId = null; document.getElementById('pinBox').classList.add('hidden');
+        const list = document.getElementById('roomList');
+        list.innerHTML = ROOMS.map(r => `<button type="button" class="room-btn ${r.id === activeRoom ? 'active' : ''}" data-pick-room="${r.id}"><span>${esc(r.name)}</span><span class="small" style="font-family:var(--font-mono);">${r.isGroup ? 'GROUP' : 'PIN'}</span></button>`).join('');
+        list.querySelectorAll('[data-pick-room]').forEach(b => b.addEventListener('click', () => {
+          const rid = b.getAttribute('data-pick-room');
+          const room = ROOMS.find(r => r.id === rid);
+          if (!room || room.isGroup) {
+            activeRoom = 'group'; sessionStorage.setItem('camp_active_room', activeRoom);
+            document.getElementById('roomModal').classList.remove('open'); toast('단체방 전환'); renderAll();
+          } else {
+            pendingRoomId = rid;
+            document.getElementById('pinLabel').textContent = `${room.name} PIN (초기 0000)`;
+            document.getElementById('pinInput').value = ''; document.getElementById('pinError').textContent = '';
+            document.getElementById('pinBox').classList.remove('hidden');
+          }
+        }));
+        document.getElementById('roomModal').classList.add('open');
+      });
+      document.getElementById('closeRoomModalBtn').addEventListener('click', () => document.getElementById('roomModal').classList.remove('open'));
+      document.getElementById('pinSubmitBtn').addEventListener('click', () => {
+        if (!pendingRoomId) return;
+        if (document.getElementById('pinInput').value.trim() !== getLS('camp:pin:' + pendingRoomId, '0000')) {
+          document.getElementById('pinError').textContent = 'PIN 불일치 (초기 0000)'; return;
+        }
+        activeRoom = pendingRoomId; sessionStorage.setItem('camp_active_room', activeRoom);
+        document.getElementById('roomModal').classList.remove('open'); toast('개인방 입장'); renderAll();
+      });
+
+      document.getElementById('sosPillBtn').addEventListener('click', () => { document.getElementById('sosGpsText').textContent = ''; document.getElementById('sosModal').classList.add('open'); });
+      document.getElementById('closeSosModalBtn').addEventListener('click', () => document.getElementById('sosModal').classList.remove('open'));
+      document.getElementById('sosGpsBtn').addEventListener('click', () => {
+        const el = document.getElementById('sosGpsText');
+        if (!navigator.geolocation) { el.textContent = 'GPS 사용 불가'; return; }
+        el.textContent = '좌표 수신 중...';
+        navigator.geolocation.getCurrentPosition(
+          p => { el.textContent = `LAT ${p.coords.latitude.toFixed(5)} / LNG ${p.coords.longitude.toFixed(5)}`; },
+          () => { el.textContent = '위치 권한 확인 실패'; },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+
+      document.querySelectorAll('.modal-bg').forEach(bd => bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); }));
+
+      setTab(currentTab);
+      renderAll();
+      initLiveSync();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
