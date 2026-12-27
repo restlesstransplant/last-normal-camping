@@ -63,7 +63,9 @@
       width: 7px; height: 7px; border-radius: 50%;
       background: var(--amber); box-shadow: 0 0 8px rgba(217, 155, 67, 0.75); flex-shrink: 0;
     }
-    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+    .brand-logo { height: 40px; width: auto; max-width: 170px; object-fit: contain; display: block; }
+    .brand-ko { margin-top: 3px; font-family: var(--font-body); font-size: 9px; font-weight: 700; letter-spacing: 0.10em; color: var(--muted); white-space: nowrap; }
     .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .hud-pill {
@@ -413,6 +415,7 @@
     }
     body.night-mode ::selection { background: #3B1A17; color: #D85A4A; }
     body.night-mode img { filter: brightness(0.78) saturate(0.82); }
+    body.night-mode .brand-logo { filter: brightness(0.75) sepia(1) hue-rotate(-50deg) saturate(2.5); }
     body.night-mode .emoji-icon { filter: grayscale(1) brightness(0.55); opacity: 0.55; }
     body.night-mode .led { background: #D85A4A; box-shadow: 0 0 8px rgba(216, 90, 74, 0.55); }
     body.night-mode .hud-pill { background: #150808; border-color: #3B1A17; color: #C54C40; }
@@ -447,7 +450,7 @@
     @media (max-width: 420px) {
       .topbar { gap: 6px; }
       .brand-left { gap: 6px; }
-      .brand-name { font-size: 15px; }
+      .brand-logo { height: 38px; }
       .top-actions { gap: 4px; }
       .hud-pill { padding: 6px 7px; font-size: 10px; }
       .sync-badge { width: 22px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
@@ -476,10 +479,10 @@
     <header class="topbar">
       <div class="brand-left">
         <span class="led" aria-hidden="true"></span>
-        <div style="min-width:0;">
-          <h1 class="brand-name">마지막 노멀 캠핑</h1>
-          <div style="font-family:var(--font-mono); font-size:9.5px; color:var(--muted); letter-spacing:0.12em;">LAST NORMAL CAMPING</div>
-        </div>
+        <h1 class="brand-title">
+          <img src="logo-script.png" alt="Last Normal Camping" class="brand-logo" width="640" height="337" />
+          <span class="brand-ko" aria-hidden="true">마지막 노멀 캠핑</span>
+        </h1>
       </div>
       <div class="top-actions">
         <span class="sync-badge" id="syncBadge" title="실시간 클라우드 동기화 상태">LOCAL</span>

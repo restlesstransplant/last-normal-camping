@@ -1,8 +1,9 @@
-const CACHE_NAME = 'last-normal-camping-v5';
+const CACHE_NAME = 'last-normal-camping-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './logo-script.png',
   './icon-192.png',
   './icon-512.png'
 ];
