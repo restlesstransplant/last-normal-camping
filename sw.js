@@ -1,4 +1,4 @@
-const CACHE_NAME = 'last-normal-camping-v9';
+const CACHE_NAME = 'last-normal-camping-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -55,6 +55,12 @@ self.addEventListener('fetch', (event) => {
 
   // Supabase JS SDK from jsDelivr: bypass cache, network only.
   if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('/npm/@supabase/') !== -1) return;
+
+  // Leaflet map SDK (jsDelivr / unpkg): never cache, always network.
+  if ((url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'unpkg.com') && /\/leaflet(@|\/)/.test(url.pathname)) return;
+
+  // OpenStreetMap map tiles: never cache, always network.
+  if (url.hostname === 'tile.openstreetmap.org' || url.hostname.endsWith('.tile.openstreetmap.org')) return;
 
   // Web fonts (Google Fonts / Pretendard via jsDelivr): cache-first after first load.
   if (FONT_HOSTS.includes(url.hostname)) {

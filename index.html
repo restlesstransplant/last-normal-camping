@@ -151,6 +151,22 @@
     }
     .chip.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
 
+    /* 기록 toolbar: filter chips + 폴더 | 피드 toggle */
+    .log-toolbar { display: flex; align-items: center; gap: 8px; margin: 12px 0 10px; min-width: 0; }
+    .log-toolbar .filter-strip { flex: 1 1 auto; margin-bottom: 0; padding-bottom: 0; min-width: 0; }
+    .view-toggle {
+      flex: 0 0 auto; display: inline-flex; gap: 2px; padding: 3px;
+      background: var(--surface); border: 1px solid var(--bezel); border-radius: 10px;
+    }
+    .view-toggle-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      font-family: var(--font-body); font-size: 12px; font-weight: 800;
+      padding: 6px 12px; border-radius: 7px; min-height: 34px; line-height: 1;
+      cursor: pointer; white-space: nowrap;
+    }
+    .view-toggle-btn.active { background: var(--amber-dim); border-color: rgba(217, 155, 67, 0.45); color: var(--amber); }
+    .view-toggle-btn:active { transform: scale(0.97); }
+
     /* Visit Log Timeline */
     .log-list { display: flex; flex-direction: column; gap: 11px; margin-top: 10px; }
     .log-card {
@@ -342,11 +358,33 @@
     .prev-box { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--bezel); }
     .prev-box img { width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; display: block; }
     .prev-del {
-      position: absolute; top: 5px; right: 5px; width: 26px; height: 26px;
+      position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; z-index: 2;
       border-radius: 999px; border: 1px solid rgba(255,255,255,0.28);
       background: rgba(13,15,14,0.82); color: #F5F2EB; font-size: 14px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
+    .prev-idx {
+      position: absolute; top: 5px; left: 5px; z-index: 2;
+      min-width: 22px; height: 22px; padding: 0 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 999px; background: rgba(13,15,14,0.84); border: 1px solid rgba(255,255,255,0.26);
+      color: #F5F2EB; font-family: var(--font-mono); font-size: 11px; font-weight: 800; line-height: 1;
+      pointer-events: none; white-space: nowrap;
+    }
+    .prev-idx.is-cover { background: var(--amber); border-color: var(--amber); color: #11100C; padding: 0 8px; }
+    .prev-order {
+      position: absolute; left: 5px; right: 5px; bottom: 5px; z-index: 2;
+      display: flex; justify-content: space-between; gap: 4px; pointer-events: none;
+    }
+    .prev-move {
+      pointer-events: auto; min-width: 32px; min-height: 32px; padding: 0 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 999px; border: 1px solid rgba(255,255,255,0.26);
+      background: rgba(13,15,14,0.80); color: #F5F2EB; font-size: 12px; font-weight: 800; line-height: 1;
+      cursor: pointer; backdrop-filter: blur(4px); transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .prev-move:active:not(:disabled) { background: var(--amber); border-color: var(--amber); color: #11100C; transform: scale(0.95); }
+    .prev-move:disabled { opacity: 0.28; cursor: default; }
 
     /* Inputs */
     input, select, textarea {
@@ -364,6 +402,26 @@
       border-radius: 13px; overflow: hidden; margin-bottom: 12px;
     }
     .map-canvas, .map-notice { width: 100%; height: 260px; display: block; background: var(--bg); }
+    #naverMap { position: relative; z-index: 0; }
+    #naverMap.leaflet-container { background: #0B0D0C; font-family: var(--font-body); }
+    #naverMap .leaflet-popup-content-wrapper { background: var(--surface); color: var(--text); border: 1px solid var(--bezel); border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.6); }
+    #naverMap .leaflet-popup-content { margin: 11px 13px; font-size: 12.5px; line-height: 1.5; }
+    #naverMap .leaflet-popup-tip { background: var(--surface); border: 1px solid var(--bezel); }
+    #naverMap a.leaflet-popup-close-button { color: var(--muted) !important; font-size: 18px; width: 26px; height: 26px; padding: 3px 4px 0 0; }
+    #naverMap .leaflet-bar { border-color: var(--bezel); box-shadow: 0 4px 14px rgba(0,0,0,0.45); }
+    #naverMap .leaflet-control-zoom a { background: var(--surface-hi); color: var(--text); border-color: var(--bezel); }
+    #naverMap .leaflet-control-zoom a:hover { background: var(--surface); }
+    #naverMap .leaflet-control-attribution { background: rgba(13,15,14,0.72); color: var(--muted); font-size: 9.5px; }
+    #naverMap .leaflet-control-attribution a { color: var(--amber); }
+    .map-pop-name { font-weight: 800; font-size: 14px; color: var(--text); margin-bottom: 3px; letter-spacing: -0.01em; }
+    .map-pop-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-bottom: 8px; }
+    .map-pop-link {
+      display: inline-flex; align-items: center; min-height: 32px; padding: 5px 10px; border-radius: 8px;
+      background: var(--amber-dim); border: 1px solid rgba(217,155,67,0.45); color: var(--amber);
+      font-size: 11.5px; font-weight: 800; text-decoration: none;
+    }
+    .camp-pin { background: transparent; border: 0; }
+    .camp-pin svg { display: block; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55)); }
     .map-notice {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 8px; padding: 22px 20px; text-align: center;
@@ -414,13 +472,13 @@
     .wx-air-ok { color: #7CC48A; }
     .wx-air-mid { color: var(--amber); }
 
-    /* Floating 6-Tab Dark Pill Dock */
+    /* Floating 5-Tab Dark Pill Dock */
     .dock-wrap {
       position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom));
       display: flex; justify-content: center; padding: 0 10px; pointer-events: none; z-index: 40;
     }
     .dock {
-      pointer-events: auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
+      pointer-events: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
       background: rgba(21, 25, 23, 0.95); border: 1px solid #39403C; border-radius: 999px;
       padding: 5px; width: 100%; max-width: 440px; backdrop-filter: blur(12px);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
@@ -556,6 +614,13 @@
     body.night-mode .gear-row.done .g-led { background: #2A100E; border-color: #9A3D32; color: #D85A4A; }
     body.night-mode .photo-drop { border-color: #4A1F1B; }
     body.night-mode .prev-del { border-color: #4A1F1B; background: rgba(4, 2, 2, 0.88); color: #D85A4A; }
+    body.night-mode .prev-idx { border-color: #4A1F1B; background: rgba(4, 2, 2, 0.88); color: #D85A4A; }
+    body.night-mode .prev-idx.is-cover { background: #D85A4A; border-color: #D85A4A; color: #1A0605; }
+    body.night-mode .prev-move { border-color: #4A1F1B; background: rgba(4, 2, 2, 0.88); color: #D85A4A; }
+    body.night-mode .prev-move:active:not(:disabled) { background: #D85A4A; border-color: #D85A4A; color: #1A0605; }
+    body.night-mode .leaflet-tile-pane { filter: brightness(0.65) sepia(0.45) hue-rotate(-35deg) saturate(1.4); }
+    body.night-mode .leaflet-tile-pane img { filter: none; }
+    body.night-mode #naverMap.leaflet-container { background: #0A0404; }
     body.night-mode input, body.night-mode select, body.night-mode textarea { background: #080303; border-color: #3B1A17; color: #D85A4A; }
     body.night-mode input::placeholder, body.night-mode textarea::placeholder { color: #6E2A24; }
     body.night-mode option { background: #110707; color: #D85A4A; }
@@ -573,6 +638,9 @@
     body.night-mode .rec-log-btn { background: #2A100E; color: #D85A4A; border-color: #6E2A24; }
     body.night-mode .rec-foot { color: #9A3D32; }
     body.night-mode .dock { background: rgba(17, 7, 7, 0.96); border-color: #3B1A17; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7); }
+    body.night-mode .view-toggle { background: #150808; border-color: #3B1A17; }
+    body.night-mode .view-toggle-btn { color: #9A3D32; }
+    body.night-mode .view-toggle-btn.active { background: rgba(216, 90, 74, 0.16); border-color: #6E2A24; color: #D85A4A; }
     body.night-mode .modal-bg { background: rgba(2, 0, 0, 0.88); }
     body.night-mode #pinError, body.night-mode #sosModal .sec-title { color: #D85A4A !important; }
     @media (max-width: 420px) {
@@ -638,39 +706,37 @@
       </div>
     </div>
 
-    <!-- TAB 1: 기록 (Home) — 캠핑장별 기록 폴더 -->
+    <!-- TAB 1: 기록 (Home) — 캠핑장별 기록 폴더 / 피드 -->
     <section class="panel active" id="panel-logs">
       <button type="button" class="btn" id="openNewLogBtn" style="width:100%;">+ 다녀온 캠핑장 · 날짜 · 사진 기록</button>
 
-      <div class="filter-strip" id="logFilterStrip" style="margin-top:12px;">
-        <button type="button" class="chip active" data-who="all">전체</button>
-        <button type="button" class="chip" data-who="조한범">조한범</button>
-        <button type="button" class="chip" data-who="방기태">방기태</button>
+      <div class="log-toolbar">
+        <div class="filter-strip" id="logFilterStrip">
+          <button type="button" class="chip active" data-who="all">전체</button>
+          <button type="button" class="chip" data-who="조한범">조한범</button>
+          <button type="button" class="chip" data-who="방기태">방기태</button>
+        </div>
+        <div class="view-toggle" id="logViewToggle" role="tablist" aria-label="기록 보기 방식">
+          <button type="button" class="view-toggle-btn active" data-view="folder" role="tab" aria-selected="true">폴더</button>
+          <button type="button" class="view-toggle-btn" data-view="feed" role="tab" aria-selected="false">피드</button>
+        </div>
       </div>
 
-      <div class="sec-bar" style="margin-top:2px;">
-        <h2 class="sec-title">CAMPSITE FOLDERS</h2>
-        <span class="small muted" id="logCountLbl" style="font-family:var(--font-mono);">0곳</span>
+      <div id="logFolderView">
+        <div class="sec-bar" style="margin-top:2px;">
+          <h2 class="sec-title">CAMPSITE FOLDERS</h2>
+          <span class="small muted" id="logCountLbl" style="font-family:var(--font-mono);">0곳</span>
+        </div>
+        <div id="logFolderWrap"></div>
       </div>
 
-      <div id="logFolderWrap"></div>
-    </section>
-
-    <!-- TAB 2: 사진첩 — 방문 사진 타임라인 -->
-    <section class="panel" id="panel-album">
-      <div class="sec-bar">
-        <h2 class="sec-title">PHOTO TIMELINE</h2>
-        <button type="button" class="hud-pill" id="albumAddBtn">+ 사진 올리기</button>
+      <div id="logFeedView" class="hidden">
+        <div class="sec-bar" style="margin-top:2px;">
+          <h2 class="sec-title">PHOTO TIMELINE</h2>
+          <span class="small muted" id="albumCountLbl" style="font-family:var(--font-mono);">0건</span>
+        </div>
+        <div id="albumTimelineWrap"></div>
       </div>
-
-      <div class="filter-strip" id="albumFilterStrip">
-        <button type="button" class="chip active" data-who="all">전체</button>
-        <button type="button" class="chip" data-who="조한범">조한범</button>
-        <button type="button" class="chip" data-who="방기태">방기태</button>
-      </div>
-
-      <div class="alb-summary" style="margin-bottom:2px;"><span>OLDEST → NEWEST</span><span id="albumCountLbl">0건</span></div>
-      <div id="albumTimelineWrap"></div>
     </section>
 
     <!-- TAB 3: 지도 (Pin visited campsites!) -->
@@ -684,9 +750,8 @@
         <div id="naverMap" class="map-canvas hidden" aria-label="다녀온 캠핑장 지도"></div>
         <div id="mapNotice" class="map-notice">
           <span class="map-grid-glyph" aria-hidden="true">◎</span>
-          <strong>네이버 지도로 바로 열기</strong>
-          <span>아래 <b style="color:var(--text);">PINNED PLACES</b>에서 장소를 누르면<br />해당 좌표의 네이버 지도 링크가 연결됩니다.</span>
-          <span style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">통합 다중 핀 지도는 네이버 클라우드 플랫폼 키<br />(<code style="color:var(--amber);">NAVER_MAP_CLIENT_ID</code>) 추가 시 자동 활성화됩니다.</span>
+          <strong>지도를 불러오는 중…</strong>
+          <span>다녀온 캠핑장 핀을 한눈에 보여드릴게요.</span>
         </div>
         <div class="map-cap">
           <div style="min-width:0;">
@@ -775,16 +840,12 @@
     </section>
   </div>
 
-  <!-- Floating 6-Tab Dark Pill Dock -->
+  <!-- Floating 5-Tab Dark Pill Dock -->
   <div class="dock-wrap">
     <nav class="dock" role="tablist" aria-label="메인 내비게이션">
       <button type="button" class="dock-btn active" data-tab="logs">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-flag"></use></svg>
         <span>기록</span>
-      </button>
-      <button type="button" class="dock-btn" data-tab="album">
-        <svg class="glyph" aria-hidden="true"><use href="#glyph-image"></use></svg>
-        <span>사진첩</span>
       </button>
       <button type="button" class="dock-btn" data-tab="map">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
@@ -1387,10 +1448,10 @@
 
       let activeRoom = sessionStorage.getItem('camp_active_room') || 'group';
       let currentTab = sessionStorage.getItem('camp_active_tab') || 'logs';
-      if (!['logs', 'album', 'map', 'recommend', 'weather', 'gear'].includes(currentTab)) currentTab = 'logs';
+      if (!['logs', 'map', 'recommend', 'weather', 'gear'].includes(currentTab)) currentTab = 'logs';
       let currentSeason = sessionStorage.getItem('camp_season') || 'winter';
       let logWhoFilter = 'all';
-      let albumWhoFilter = 'all';
+      let logViewMode = sessionStorage.getItem('camp_log_view') === 'feed' ? 'feed' : 'folder'; // 기록 tab: 폴더 | 피드
       let logFolder = null; // opened campsite folder in 기록 tab (normalized place); null = folder list view
       let pendingDeleteKey = null; // visit record awaiting inline delete confirmation
       let activePinKey = null;
@@ -1471,6 +1532,15 @@
       let naverMarkers = [];
       let naverLoading = false;
 
+      /* Leaflet + OpenStreetMap multi-pin map (zero-cost fallback when no Naver key) */
+      let leafletMap = null;
+      let leafletLoading = false;
+      let leafletMarkers = [];      // [{ marker, site }]
+      let leafletMarkerByKey = {};  // visit key -> marker (visits at the same spot share one pin)
+      let leafletSites = [];
+      let leafletSignature = '';
+      let leafletNeedsFit = false;
+
       function hasNaverMapKey() { return NAVER_MAP_CLIENT_ID.trim().length > 0; }
 
       function initNaverMap() {
@@ -1509,6 +1579,158 @@
         document.head.appendChild(script);
       }
 
+      function ensureLeafletMap() {
+        if (leafletMap || leafletLoading) return;
+        if (window.L && window.L.map) { initLeafletMap(); return; }
+        const canvas = document.getElementById('naverMap');
+        if (!canvas) return;
+        leafletLoading = true;
+        const notice = document.getElementById('mapNotice');
+        if (notice) notice.innerHTML = '<span class="map-grid-glyph" aria-hidden="true">◎</span><strong>지도를 불러오는 중…</strong><span>다녀온 캠핑장 핀을 한눈에 보여드릴게요.</span>';
+        if (!document.getElementById('leafletCss')) {
+          const css = document.createElement('link');
+          css.id = 'leafletCss';
+          css.rel = 'stylesheet';
+          css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+          document.head.appendChild(css);
+        }
+        const stale = document.getElementById('leafletSdk');
+        if (stale) stale.remove();
+        const script = document.createElement('script');
+        script.id = 'leafletSdk';
+        script.async = true;
+        script.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+        script.onload = () => { leafletLoading = false; initLeafletMap(); };
+        script.onerror = () => {
+          leafletLoading = false;
+          const n = document.getElementById('mapNotice');
+          if (n) {
+            n.classList.remove('hidden');
+            n.innerHTML = '<strong>지도를 불러오지 못했습니다</strong><span>인터넷 연결을 확인하거나 아래 <b>PINNED PLACES</b>의 <b>네이버 지도</b> 링크를 사용해 주세요.</span>';
+          }
+        };
+        document.head.appendChild(script);
+      }
+
+      function initLeafletMap() {
+        if (leafletMap || !window.L || !window.L.map) return;
+        const canvas = document.getElementById('naverMap');
+        if (!canvas) return;
+        const notice = document.getElementById('mapNotice');
+        canvas.classList.remove('hidden');
+        if (notice) notice.classList.add('hidden');
+        leafletMap = window.L.map(canvas, {
+          center: [36.5, 127.8],
+          zoom: 7,
+          zoomControl: true,
+          attributionControl: true,
+          scrollWheelZoom: true
+        });
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+        }).addTo(leafletMap);
+        leafletSignature = '';
+        leafletNeedsFit = true;
+        setTimeout(() => {
+          if (!leafletMap) return;
+          try { leafletMap.invalidateSize(); } catch (_) {}
+          renderMap();
+        }, 80);
+        renderMap();
+      }
+
+      function campPinIcon(active) {
+        const fill = active ? '#D94B3D' : '#D99B43';
+        const html = '<svg width="30" height="40" viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+          + `<path d="M15 1.5C7.8 1.5 2 7.3 2 14.5c0 9.4 11.3 22.4 12.1 23.3a1.2 1.2 0 0 0 1.8 0C16.7 36.9 28 23.9 28 14.5 28 7.3 22.2 1.5 15 1.5z" fill="${fill}" stroke="#0D0F0E" stroke-width="2"/>`
+          + '<circle cx="15" cy="14.5" r="5" fill="#0D0F0E"/></svg>';
+        return window.L.divIcon({ className: 'camp-pin', html, iconSize: [30, 40], iconAnchor: [15, 38], popupAnchor: [0, -34] });
+      }
+
+      function groupPinnedSites(pinned) {
+        const sites = new Map();
+        pinned.forEach(rec => {
+          const id = rec.place.trim().toLowerCase() + '@' + Number(rec.lat).toFixed(4) + ',' + Number(rec.lng).toFixed(4);
+          let s = sites.get(id);
+          if (!s) {
+            s = { id, place: rec.place, region: rec.region || '', lat: rec.lat, lng: rec.lng, keys: [], dates: [] };
+            sites.set(id, s);
+          }
+          s.keys.push(rec.key);
+          if (rec.date) s.dates.push(rec.date);
+          if (!s.region && rec.region) s.region = rec.region;
+        });
+        sites.forEach(s => { s.dates = Array.from(new Set(s.dates)).sort(); });
+        return Array.from(sites.values());
+      }
+
+      function mapPopupHtml(site) {
+        const latStr = Number(site.lat).toFixed(6);
+        const lngStr = Number(site.lng).toFixed(6);
+        const href = `https://m.map.naver.com/map.naver?lng=${lngStr}&lat=${latStr}&pinTitle=${encodeURIComponent(site.place)}&level=12`;
+        const dates = site.dates.length ? site.dates.join(' · ') : '날짜 미입력';
+        return '<div class="map-pop">'
+          + `<div class="map-pop-name">${esc(site.place)}</div>`
+          + `<div class="map-pop-meta">${esc(dates)}${site.region ? ' · ' + esc(site.region) : ''}</div>`
+          + `<a class="map-pop-link" href="${href}" target="_blank" rel="noopener">네이버 지도에서 열기 →</a>`
+          + '</div>';
+      }
+
+      function highlightLeafletPin(key) {
+        if (!leafletMap || !window.L) return;
+        leafletMarkers.forEach(entry => {
+          const on = !!key && entry.site.keys.indexOf(key) !== -1;
+          try { entry.marker.setIcon(campPinIcon(on)); } catch (_) {}
+        });
+      }
+
+      function syncPinListActive(key) {
+        const list = document.getElementById('mapPinList');
+        if (!list) return;
+        list.querySelectorAll('.pin-row').forEach(r => r.classList.toggle('active', !!key && r.getAttribute('data-pin-key') === key));
+      }
+
+      function drawLeafletMarkers(pinned) {
+        if (!leafletMap || !window.L) return;
+        const sites = groupPinnedSites(pinned);
+        leafletSites = sites;
+        const sig = JSON.stringify(sites.map(s => [s.id, s.place, s.region, s.lat, s.lng, s.dates]));
+        if (sig === leafletSignature && !leafletNeedsFit) { highlightLeafletPin(activePinKey); return; }
+        leafletSignature = sig;
+        leafletNeedsFit = false;
+
+        leafletMarkers.forEach(entry => { try { leafletMap.removeLayer(entry.marker); } catch (_) {} });
+        leafletMarkers = [];
+        leafletMarkerByKey = {};
+
+        sites.forEach(site => {
+          const marker = window.L.marker([site.lat, site.lng], { icon: campPinIcon(false), title: site.place, keyboard: false });
+          marker.bindPopup(mapPopupHtml(site), { maxWidth: 260, autoPanPadding: [20, 20] });
+          marker.on('click', () => {
+            const rec = pinned.find(p => p.key === site.keys[0]);
+            if (!rec) return;
+            activePinKey = rec.key;
+            setMapCaption(rec);
+            highlightLeafletPin(rec.key);
+            syncPinListActive(rec.key);
+          });
+          marker.addTo(leafletMap);
+          site.keys.forEach(k => { leafletMarkerByKey[k] = marker; });
+          leafletMarkers.push({ marker, site });
+        });
+
+        if (sites.length >= 2) {
+          const bounds = window.L.latLngBounds(sites.map(s => [s.lat, s.lng]));
+          leafletMap.fitBounds(bounds, { padding: [48, 48], maxZoom: 14 });
+        } else if (sites.length === 1) {
+          leafletMap.setView([sites[0].lat, sites[0].lng], 13, { animate: false });
+        } else {
+          leafletMap.setView([36.5, 127.8], 7, { animate: false });
+        }
+        highlightLeafletPin(activePinKey);
+      }
+
       function drawNaverMarkers(pinned) {
         if (!naverMap || !window.naver || !window.naver.maps) return;
         naverMarkers.forEach(m => { try { m.setMap(null); } catch (_) {} });
@@ -1529,31 +1751,86 @@
         }
       }
 
-      function focusMapPin(rec) {
+      function setMapCaption(rec) {
         const titleEl = document.getElementById('mapCapTitle');
         const subEl = document.getElementById('mapCapSub');
         const linkEl = document.getElementById('mapOpenLink');
         if (!rec || rec.lat === null || rec.lng === null) return;
-        activePinKey = rec.key;
         const latStr = Number(rec.lat).toFixed(6);
         const lngStr = Number(rec.lng).toFixed(6);
         titleEl.textContent = rec.place;
         subEl.textContent = `${rec.date || '날짜 미입력'}${rec.region ? ' · ' + rec.region : ''}`;
         linkEl.href = `https://m.map.naver.com/map.naver?lng=${lngStr}&lat=${latStr}&pinTitle=${encodeURIComponent(rec.place)}&level=12`;
+        linkEl.classList.remove('hidden');
+      }
+
+      function showMapOverview(count) {
+        activePinKey = null;
+        const titleEl = document.getElementById('mapCapTitle');
+        const subEl = document.getElementById('mapCapSub');
+        const linkEl = document.getElementById('mapOpenLink');
+        titleEl.textContent = count > 1 ? `다녀온 캠핑장 ${count}곳` : '캠핑장 지도';
+        subEl.textContent = count > 1 ? '핀을 누르거나 아래 목록에서 캠핑장을 선택하세요' : '기록에 좌표를 넣으면 여기에 핀이 찍혀요';
+        linkEl.classList.add('hidden');
+        highlightLeafletPin(null);
+        syncPinListActive(null);
+      }
+
+      function focusMapPin(rec, opts) {
+        if (!rec || rec.lat === null || rec.lng === null) return;
+        activePinKey = rec.key;
+        setMapCaption(rec);
         if (naverMap && window.naver && window.naver.maps) {
           naverMap.setZoom(14);
           naverMap.panTo(new window.naver.maps.LatLng(rec.lat, rec.lng));
         }
+        if (leafletMap) {
+          const marker = leafletMarkerByKey[rec.key];
+          const zoom = (opts && opts.zoom) ? opts.zoom : Math.max(leafletMap.getZoom(), 14);
+          highlightLeafletPin(rec.key);
+          const openIt = () => {
+            if (!leafletMap || !marker || activePinKey !== rec.key) return;
+            try { marker.openPopup(); } catch (_) {}
+          };
+          if (opts && opts.instant) {
+            leafletMap.setView([rec.lat, rec.lng], zoom, { animate: false });
+            setTimeout(openIt, 30);
+          } else {
+            leafletMap.flyTo([rec.lat, rec.lng], zoom, { duration: 0.45 });
+            leafletMap.once('moveend', openIt);
+            setTimeout(openIt, 650);
+          }
+        }
+        syncPinListActive(rec.key);
       }
 
       function renderMap() {
         const logs = getAllRoomLogs(activeRoom);
         const pinned = logs.filter(l => l.lat !== null && l.lng !== null);
         document.getElementById('mapPinCount').textContent = `${pinned.length}곳`;
-        if (hasNaverMapKey() && currentTab === 'map') ensureNaverMap();
+        const usingNaver = hasNaverMapKey();
+        if (currentTab === 'map') {
+          if (usingNaver) ensureNaverMap();
+          else ensureLeafletMap();
+        }
         if (naverMap) drawNaverMarkers(pinned);
 
-        if (pinned.length && (!activePinKey || !pinned.find(p => p.key === activePinKey))) {
+        if (leafletMap && currentTab === 'map') {
+          drawLeafletMarkers(pinned);
+          const activeRec = activePinKey ? pinned.find(p => p.key === activePinKey) : null;
+          if (!pinned.length) {
+            showMapOverview(0);
+          } else if (activeRec) {
+            setMapCaption(activeRec);
+            highlightLeafletPin(activeRec.key);
+            const mk = leafletMarkerByKey[activeRec.key];
+            if (mk && !mk.isPopupOpen()) setTimeout(() => { try { if (mk && mk.getMap()) mk.openPopup(); } catch (_) {} }, 30);
+          } else if (leafletSites.length === 1) {
+            focusMapPin(pinned[0], { zoom: 13, instant: true });
+          } else {
+            showMapOverview(leafletSites.length);
+          }
+        } else if (usingNaver && pinned.length && (!activePinKey || !pinned.find(p => p.key === activePinKey))) {
           focusMapPin(pinned[0]);
         }
 
@@ -1781,12 +2058,12 @@
       function renderAlbum() {
         const wrap = document.getElementById('albumTimelineWrap');
         const all = getAllRoomLogs(activeRoom);
-        const filtered = all.filter(l => albumWhoFilter === 'all' || (l.members || []).includes(albumWhoFilter));
+        const filtered = all.filter(l => logWhoFilter === 'all' || (l.members || []).includes(logWhoFilter));
         document.getElementById('albumCountLbl').textContent = `${filtered.length}건`;
 
         if (!filtered.length) {
           pendingDeleteKey = null;
-          wrap.innerHTML = `<div class="empty-box">아직 올라온 기록이 없습니다.<br>위 <strong>+ 사진 올리기</strong>로 장작·텐트·바다 사진을 모아 보세요!</div>`;
+          wrap.innerHTML = `<div class="empty-box">아직 올라온 기록이 없습니다.<br>위 <strong>+ 다녀온 캠핑장 · 날짜 · 사진 기록</strong> 버튼으로 장작·텐트·바다 사진을 모아 보세요!</div>`;
           return;
         }
 
@@ -1962,16 +2239,33 @@
           return;
         }
         grid.classList.remove('hidden');
+        const lastIdx = pendingPhotos.length - 1;
         grid.innerHTML = pendingPhotos.map((src, idx) => `
           <div class="prev-box">
             <img src="${src}" alt="사진 ${idx + 1}" />
-            <button type="button" class="prev-del" data-rm-photo="${idx}" aria-label="사진 삭제">×</button>
+            <span class="prev-idx ${idx === 0 ? 'is-cover' : ''}">${idx === 0 ? '1 · 대표' : (idx + 1)}</span>
+            <button type="button" class="prev-del" data-rm-photo="${idx}" aria-label="사진 ${idx + 1} 삭제">×</button>
+            <div class="prev-order">
+              <button type="button" class="prev-move" data-move-photo="${idx}" data-dir="-1" aria-label="사진 ${idx + 1} 앞으로" ${idx === 0 ? 'disabled' : ''}>◀</button>
+              <button type="button" class="prev-move" data-move-photo="${idx}" data-dir="1" aria-label="사진 ${idx + 1} 뒤로" ${idx === lastIdx ? 'disabled' : ''}>▶</button>
+            </div>
           </div>
         `).join('');
         grid.querySelectorAll('[data-rm-photo]').forEach(btn => {
           btn.addEventListener('click', () => {
             const idx = parseInt(btn.getAttribute('data-rm-photo'), 10);
             pendingPhotos.splice(idx, 1);
+            renderLogPreviews();
+          });
+        });
+        grid.querySelectorAll('[data-move-photo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-move-photo'), 10);
+            const to = idx + parseInt(btn.getAttribute('data-dir'), 10);
+            if (to < 0 || to >= pendingPhotos.length) return;
+            const moved = pendingPhotos[idx];
+            pendingPhotos[idx] = pendingPhotos[to];
+            pendingPhotos[to] = moved;
             renderLogPreviews();
           });
         });
@@ -2108,19 +2402,46 @@
       });
 
       /* ---------- Navigation & Controls ---------- */
+      /* 기록 tab view: 폴더 (campsite folders) | 피드 (chronological photo timeline) */
+      function applyLogViewUI() {
+        const isFeed = logViewMode === 'feed';
+        const fv = document.getElementById('logFolderView');
+        const dv = document.getElementById('logFeedView');
+        if (fv) fv.classList.toggle('hidden', isFeed);
+        if (dv) dv.classList.toggle('hidden', !isFeed);
+        document.querySelectorAll('#logViewToggle [data-view]').forEach(b => {
+          const on = b.getAttribute('data-view') === logViewMode;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+
+      function setLogView(view) {
+        logViewMode = view === 'feed' ? 'feed' : 'folder';
+        sessionStorage.setItem('camp_log_view', logViewMode);
+        logFolder = null;        // back to the folder list, drop any opened folder
+        pendingDeleteKey = null; // clear inline delete confirmation
+        applyLogViewUI();
+        renderLogs();
+        renderAlbum();
+        window.scrollTo({ top: 0 });
+      }
+
       function setTab(tab) {
         currentTab = tab; pendingDeleteKey = null; sessionStorage.setItem('camp_active_tab', tab);
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
         document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
         if (tab === 'weather') renderWeather();
-        if (tab === 'map') renderMap();
-        if (tab === 'logs') { logFolder = null; pendingDeleteKey = null; renderLogs(); }
+        if (tab === 'map') {
+          renderMap();
+          if (leafletMap) setTimeout(() => { try { leafletMap.invalidateSize(); } catch (_) {} }, 30);
+        }
+        if (tab === 'logs') { logFolder = null; pendingDeleteKey = null; applyLogViewUI(); renderLogs(); renderAlbum(); }
         window.scrollTo({ top: 0 });
       }
       document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => setTab(b.getAttribute('data-tab'))));
 
       document.getElementById('openNewLogBtn').addEventListener('click', () => openLogModal(null));
-      document.getElementById('albumAddBtn').addEventListener('click', () => openLogModal(null));
       document.getElementById('mapAddLogBtn').addEventListener('click', () => openLogModal(null));
       document.getElementById('closeLogModalBtn').addEventListener('click', () => document.getElementById('logModal').classList.remove('open'));
       document.getElementById('closeViewerBtn').addEventListener('click', () => document.getElementById('viewerModal').classList.remove('open'));
@@ -2128,13 +2449,10 @@
       document.querySelectorAll('#logFilterStrip .chip').forEach(c => c.addEventListener('click', () => {
         logWhoFilter = c.getAttribute('data-who');
         document.querySelectorAll('#logFilterStrip .chip').forEach(x => x.classList.toggle('active', x === c));
-        renderLogs();
+        logFolder = null; pendingDeleteKey = null;
+        renderLogs(); renderAlbum();
       }));
-      document.querySelectorAll('#albumFilterStrip .chip').forEach(c => c.addEventListener('click', () => {
-        albumWhoFilter = c.getAttribute('data-who');
-        document.querySelectorAll('#albumFilterStrip .chip').forEach(x => x.classList.toggle('active', x === c));
-        renderAlbum();
-      }));
+      document.querySelectorAll('#logViewToggle [data-view]').forEach(b => b.addEventListener('click', () => setLogView(b.getAttribute('data-view'))));
 
       ['seasonWinterBtn', 'seasonSummerBtn'].forEach(id => {
         document.getElementById(id).addEventListener('click', () => {
@@ -2287,6 +2605,7 @@
 
       document.querySelectorAll('.modal-bg').forEach(bd => bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); }));
 
+      applyLogViewUI();
       setTab(currentTab);
       renderAll();
       initLiveSync();
