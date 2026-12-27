@@ -95,16 +95,12 @@
       gap: 7px; margin: 12px 0 14px;
     }
     .install-strip {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
+      display: flex; align-items: center; justify-content: center;
       width: 100%; margin: 10px 0 0; padding: 8px 12px; min-height: 38px;
       background: linear-gradient(180deg, rgba(217, 155, 67, 0.09), rgba(217, 155, 67, 0.03)), var(--surface);
       color: var(--text); border: 1px solid rgba(217, 155, 67, 0.34); border-radius: 9px;
       font-family: var(--font-body); font-size: 12px; font-weight: 700; letter-spacing: -0.01em;
       cursor: pointer;
-    }
-    .install-strip::before {
-      content: ''; width: 5px; height: 5px; border-radius: 50%;
-      background: var(--amber); box-shadow: 0 0 7px rgba(217, 155, 67, 0.8); flex-shrink: 0;
     }
     .install-strip:active { transform: scale(0.99); border-color: var(--amber); color: var(--amber); }
     @media (display-mode: standalone) { #installAppBtn { display: none !important; } }
