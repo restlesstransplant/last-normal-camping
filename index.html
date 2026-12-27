@@ -196,6 +196,53 @@
     .alb-place { font-size: 12px; font-weight: 800; color: #FFFFFF; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .alb-date { font-family: var(--font-mono); font-size: 10px; color: var(--amber); }
 
+    /* Campsite Photo Folders */
+    .alb-summary {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin: 0 0 9px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.08em; color: var(--muted);
+    }
+    .alb-folders { display: flex; flex-direction: column; gap: 9px; }
+    .alb-folder {
+      position: relative; display: flex; align-items: stretch; width: 100%; padding: 0;
+      background: var(--surface); border: 1px solid var(--bezel); border-radius: 14px;
+      overflow: hidden; cursor: pointer; text-align: left; color: var(--text); min-height: 98px;
+    }
+    .alb-folder:active { transform: scale(0.99); border-color: var(--amber); }
+    .alb-folder-thumb { position: relative; width: 106px; flex-shrink: 0; background: var(--surface-hi); overflow: hidden; }
+    .alb-folder-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .alb-count-badge {
+      position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 6px; border-radius: 6px; background: rgba(13, 15, 14, 0.86);
+      border: 1px solid rgba(217, 155, 67, 0.45); color: var(--amber);
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .alb-folder-body { flex: 1; min-width: 0; padding: 12px 8px 12px 13px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+    .alb-folder-name { display: block; font-size: 16px; font-weight: 800; line-height: 1.25; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alb-folder-date { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: var(--amber); }
+    .alb-folder-visits {
+      display: inline-block; align-self: flex-start; font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.02em; color: var(--muted); background: var(--surface-hi); border: 1px solid var(--bezel);
+      border-radius: 5px; padding: 2px 6px;
+    }
+    .alb-folder-chev { align-self: center; padding: 0 12px 0 2px; font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+    .alb-detail-head { display: flex; align-items: center; margin-bottom: 9px; }
+    .alb-back {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 8px 13px;
+      background: var(--surface-hi); color: var(--amber); border: 1px solid rgba(217, 155, 67, 0.5);
+      border-radius: 10px; font-family: var(--font-body); font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .alb-back:active { transform: scale(0.98); border-color: var(--amber); }
+    .alb-detail-card { background: var(--surface); border: 1px solid var(--bezel); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; }
+    .alb-detail-name { margin: 0 0 8px; font-size: 19px; font-weight: 800; line-height: 1.25; color: var(--text); word-break: keep-all; }
+    .alb-detail-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .alb-detail-chip {
+      display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 11px;
+      font-weight: 700; letter-spacing: 0.02em; color: var(--amber); background: var(--amber-dim);
+      border: 1px solid rgba(217, 155, 67, 0.4); border-radius: 6px; padding: 3px 8px;
+    }
+    .alb-detail-chip.alb-detail-muted { color: var(--muted); background: var(--surface-hi); border-color: var(--bezel); }
+
     /* Winter / Summer Segmented Switch */
     .seg-tabs {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
@@ -457,6 +504,11 @@
     body.night-mode .log-memo { color: #B7483D; }
     body.night-mode .alb-cap { background: linear-gradient(transparent, rgba(4, 2, 2, 0.92)); }
     body.night-mode .alb-place { color: #D85A4A; }
+    body.night-mode .alb-folder-thumb { background: #0A0404; }
+    body.night-mode .alb-count-badge { background: rgba(4, 2, 2, 0.9); border-color: #6E2A24; color: #D85A4A; }
+    body.night-mode .alb-back { background: var(--surface-hi); border-color: #6E2A24; color: #D85A4A; }
+    body.night-mode .alb-detail-chip { border-color: #3B1A17; }
+    body.night-mode .alb-detail-chip.alb-detail-muted { background: var(--surface-hi); color: var(--muted); }
     body.night-mode .warn-strip, body.night-mode .wx-sync-strip { border-color: #4A1F1B; background: rgba(59, 26, 23, 0.45); color: #B7483D; }
     body.night-mode .warn-strip strong { color: #D85A4A; }
     body.night-mode .gear-row.done { border-color: #3B1A17; background: #160808; }
@@ -1297,6 +1349,7 @@
       let currentSeason = sessionStorage.getItem('camp_season') || 'winter';
       let logWhoFilter = 'all';
       let albumWhoFilter = 'all';
+      let albumFolder = null; // opened campsite folder (normalized place); null = folder list view
       let activePinKey = null;
       let lastMapSrc = 'embed/googlemap/37.550263,126.997083,10';
       let pendingRoomId = null;
@@ -1524,30 +1577,109 @@
         });
       }
 
-      function renderAlbum() {
+      function albumNormPlace(p) { return String(p || '').replace(/\s+/g, ' ').trim(); }
+
+      function getAlbumFolders() {
         const allLogs = getAllRoomLogs(activeRoom).filter(l => albumWhoFilter === 'all' || (l.members || []).includes(albumWhoFilter));
-        const items = [];
+        const map = new Map();
         allLogs.forEach(l => {
           const imgs = (l.imgs && l.imgs.length) ? l.imgs : (l.img ? [l.img] : []);
-          imgs.forEach(src => items.push({ key: l.key, place: l.place, date: l.date, src }));
+          if (!imgs.length) return;
+          const name = albumNormPlace(l.place) || '기록된 캠핑장';
+          let f = map.get(name);
+          if (!f) { f = { name, logs: [] }; map.set(name, f); }
+          f.logs.push(l);
         });
-        const wrap = document.getElementById('albumGridWrap');
+        const folders = [];
+        map.forEach(f => {
+          f.logs.sort((a, b) => (b.date || '').localeCompare(a.date || '') || ((b.ts || 0) - (a.ts || 0)));
+          const photos = [];
+          f.logs.forEach(l => {
+            const imgs = (l.imgs && l.imgs.length) ? l.imgs : (l.img ? [l.img] : []);
+            imgs.forEach(src => photos.push({ key: l.key, place: l.place, date: l.date, src }));
+          });
+          const dates = f.logs.map(l => (l.date || '').trim()).filter(Boolean).sort();
+          const uniqueDates = Array.from(new Set(dates));
+          f.photos = photos;
+          f.cover = photos[0] ? photos[0].src : '';
+          f.visits = f.logs.length;
+          f.latestDate = uniqueDates.length ? uniqueDates[uniqueDates.length - 1] : '';
+          f.dateLabel = !uniqueDates.length ? '날짜 미입력' : (uniqueDates.length === 1 ? uniqueDates[0] : `${uniqueDates[0]} ~ ${uniqueDates[uniqueDates.length - 1]}`);
+          f.latestTs = f.logs.reduce((m, l) => Math.max(m, l.ts || 0), 0);
+          folders.push(f);
+        });
+        folders.sort((a, b) => (b.latestDate || '').localeCompare(a.latestDate || '') || (b.latestTs - a.latestTs) || a.name.localeCompare(b.name));
+        return folders;
+      }
 
-        if (!items.length) {
+      function renderAlbum() {
+        const wrap = document.getElementById('albumGridWrap');
+        const folders = getAlbumFolders();
+
+        if (!folders.length) {
+          albumFolder = null;
           wrap.innerHTML = `<div class="empty-box">아직 올라온 사진이 없습니다.<br><strong>+ 사진 올리기</strong>로 장작·텐트·바다 사진을 모아 보세요!</div>`;
           return;
         }
 
-        wrap.innerHTML = `<div class="album-grid">${items.map(it => `
-          <button type="button" class="alb-tile" data-view-log="${esc(it.key)}">
-            <img src="${it.src}" alt="${esc(it.place)}" />
-            <span class="alb-cap">
-              <span class="alb-place">${esc(it.place)}</span>
-              <span class="alb-date">${esc(it.date)}</span>
-            </span>
-          </button>
-        `).join('')}</div>`;
+        // If the opened folder no longer has photos under the current room/filter, fall back to the folder list.
+        let current = albumFolder ? folders.find(f => f.name === albumFolder) : null;
+        if (albumFolder && !current) albumFolder = null;
 
+        if (!current) {
+          const totalPhotos = folders.reduce((sum, f) => sum + f.photos.length, 0);
+          wrap.innerHTML = `
+            <div class="alb-summary"><span>CAMPSITE FOLDERS</span><span>${folders.length}곳 · ${totalPhotos}장</span></div>
+            <div class="alb-folders">${folders.map(f => `
+              <button type="button" class="alb-folder" data-folder="${esc(f.name)}" aria-label="${esc(f.name)} 사진 폴더">
+                <span class="alb-folder-thumb">
+                  <img src="${f.cover}" alt="${esc(f.name)}" loading="lazy" />
+                  <span class="alb-count-badge"><span class="emoji-icon" aria-hidden="true">📷</span> ${f.photos.length}장</span>
+                </span>
+                <span class="alb-folder-body">
+                  <span class="alb-folder-name">${esc(f.name)}</span>
+                  <span class="alb-folder-date">${esc(f.dateLabel)}</span>
+                  ${f.visits > 1 ? `<span class="alb-folder-visits">${f.visits}회 방문</span>` : ''}
+                </span>
+                <span class="alb-folder-chev" aria-hidden="true">›</span>
+              </button>`).join('')}
+            </div>`;
+
+          wrap.querySelectorAll('[data-folder]').forEach(el => {
+            el.addEventListener('click', () => {
+              albumFolder = el.getAttribute('data-folder');
+              renderAlbum();
+              window.scrollTo({ top: 0 });
+            });
+          });
+          return;
+        }
+
+        wrap.innerHTML = `
+          <div class="alb-detail-head">
+            <button type="button" class="alb-back" id="albumBackBtn">← 폴더 목록</button>
+          </div>
+          <div class="alb-detail-card">
+            <h3 class="alb-detail-name">${esc(current.name)}</h3>
+            <div class="alb-detail-meta">
+              <span class="alb-detail-chip"><span class="emoji-icon" aria-hidden="true">📅</span> ${esc(current.dateLabel)}</span>
+              <span class="alb-detail-chip"><span class="emoji-icon" aria-hidden="true">📷</span> ${current.photos.length}장</span>
+              ${current.visits > 1 ? `<span class="alb-detail-chip alb-detail-muted">${current.visits}회 방문</span>` : ''}
+            </div>
+          </div>
+          <div class="album-grid">${current.photos.map(p => `
+            <button type="button" class="alb-tile" data-view-log="${esc(p.key)}">
+              <img src="${p.src}" alt="${esc(current.name)}" loading="lazy" />
+              <span class="alb-cap">
+                <span class="alb-date">${esc(p.date || '날짜 미입력')}</span>
+              </span>
+            </button>`).join('')}</div>`;
+
+        document.getElementById('albumBackBtn').addEventListener('click', () => {
+          albumFolder = null;
+          renderAlbum();
+          window.scrollTo({ top: 0 });
+        });
         wrap.querySelectorAll('[data-view-log]').forEach(el => {
           el.addEventListener('click', () => openViewer(el.getAttribute('data-view-log')));
         });
@@ -1853,6 +1985,7 @@
         document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
         if (tab === 'weather') renderWeather();
         if (tab === 'map') renderMap();
+        if (tab === 'album') { albumFolder = null; renderAlbum(); }
         window.scrollTo({ top: 0 });
       }
       document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => setTab(b.getAttribute('data-tab'))));
@@ -1910,7 +2043,7 @@
           const rid = b.getAttribute('data-pick-room');
           const room = ROOMS.find(r => r.id === rid);
           if (!room || room.isGroup) {
-            activeRoom = 'group'; sessionStorage.setItem('camp_active_room', activeRoom);
+            activeRoom = 'group'; albumFolder = null; sessionStorage.setItem('camp_active_room', activeRoom);
             document.getElementById('roomModal').classList.remove('open'); toast('단체방 전환'); renderAll();
           } else {
             pendingRoomId = rid;
@@ -1927,7 +2060,7 @@
         if (document.getElementById('pinInput').value.trim() !== getLS('camp:pin:' + pendingRoomId, '0000')) {
           document.getElementById('pinError').textContent = 'PIN 불일치 (초기 0000)'; return;
         }
-        activeRoom = pendingRoomId; sessionStorage.setItem('camp_active_room', activeRoom);
+        activeRoom = pendingRoomId; albumFolder = null; sessionStorage.setItem('camp_active_room', activeRoom);
         document.getElementById('roomModal').classList.remove('open'); toast('개인방 입장'); renderAll();
       });
 
