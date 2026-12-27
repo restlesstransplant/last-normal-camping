@@ -242,6 +242,39 @@
       border: 1px solid rgba(217, 155, 67, 0.4); border-radius: 6px; padding: 3px 8px;
     }
     .alb-detail-chip.alb-detail-muted { color: var(--muted); background: var(--surface-hi); border-color: var(--bezel); }
+    .alb-folder-empty {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 7px, transparent 7px 14px), var(--surface-hi);
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted);
+    }
+    .alb-folder-empty .emoji-icon { font-size: 16px; line-height: 1; display: inline-block; }
+    .alb-empty-note {
+      margin: 0 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--muted);
+      background: var(--surface); border: 1px dashed var(--bezel); border-radius: 11px; padding: 11px 12px;
+    }
+    /* Direct edit · delete actions on cards (with inline delete confirmation) */
+    .entry-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .entry-btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px;
+      background: var(--surface-hi); color: var(--amber); border: 1px solid rgba(217, 155, 67, 0.45);
+      border-radius: 999px; font-family: var(--font-body); font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .entry-btn:active { transform: scale(0.97); border-color: var(--amber); }
+    .entry-btn.danger-outline { color: #FF8E82; border-color: rgba(217, 75, 61, 0.55); background: var(--crimson-dim); }
+    .entry-btn.danger { color: #FFFFFF; background: var(--crimson); border-color: var(--crimson); }
+    .entry-btn.ghost { color: var(--muted); border-color: var(--bezel); background: var(--surface); }
+    .entry-confirm {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; padding: 8px 10px; border-radius: 11px;
+      background: var(--crimson-dim); border: 1px solid rgba(217, 75, 61, 0.45);
+    }
+    .entry-confirm-msg { font-size: 13px; font-weight: 800; color: #FFB0A8; }
+    .entry-confirm-btns { display: flex; gap: 6px; margin-left: auto; }
+    /* Folder detail — one card per visit (oldest at top, newest at bottom) */
+    .visit-block { background: var(--surface); border: 1px solid var(--bezel); border-radius: 14px; padding: 11px 12px 12px; margin-bottom: 10px; }
+    .visit-block-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; }
+    .visit-block-head .log-date-badge { margin-bottom: 0; }
+    .visit-block .log-memo { margin-top: 8px; }
 
     /* Winter / Summer Segmented Switch */
     .seg-tabs {
@@ -509,6 +542,14 @@
     body.night-mode .alb-back { background: var(--surface-hi); border-color: #6E2A24; color: #D85A4A; }
     body.night-mode .alb-detail-chip { border-color: #3B1A17; }
     body.night-mode .alb-detail-chip.alb-detail-muted { background: var(--surface-hi); color: var(--muted); }
+    body.night-mode .alb-folder-empty { background: repeating-linear-gradient(135deg, rgba(216, 90, 74, 0.06) 0 7px, transparent 7px 14px), #0A0404; }
+    body.night-mode .alb-empty-note { background: var(--surface); border-color: #3B1A17; color: #B7483D; }
+    body.night-mode .entry-btn { background: var(--surface-hi); color: var(--amber); border-color: #6E2A24; }
+    body.night-mode .entry-btn.danger-outline { color: #D85A4A; background: #210B0A; border-color: #6E2A24; }
+    body.night-mode .entry-btn.danger { color: #D85A4A; background: #3B1A17; border-color: #7A2F28; }
+    body.night-mode .entry-btn.ghost { color: #B74A3E; border-color: var(--bezel); background: var(--surface); }
+    body.night-mode .entry-confirm { background: rgba(59, 26, 23, 0.55); border-color: #7A2F28; }
+    body.night-mode .entry-confirm-msg { color: #D85A4A; }
     body.night-mode .warn-strip, body.night-mode .wx-sync-strip { border-color: #4A1F1B; background: rgba(59, 26, 23, 0.45); color: #B7483D; }
     body.night-mode .warn-strip strong { color: #D85A4A; }
     body.night-mode .gear-row.done { border-color: #3B1A17; background: #160808; }
@@ -597,28 +638,28 @@
       </div>
     </div>
 
-    <!-- TAB 1: 다녀온 기록 (Home) -->
+    <!-- TAB 1: 기록 (Home) — 캠핑장별 기록 폴더 -->
     <section class="panel active" id="panel-logs">
       <button type="button" class="btn" id="openNewLogBtn" style="width:100%;">+ 다녀온 캠핑장 · 날짜 · 사진 기록</button>
 
       <div class="filter-strip" id="logFilterStrip" style="margin-top:12px;">
-        <button type="button" class="chip active" data-who="all">전체 기록</button>
+        <button type="button" class="chip active" data-who="all">전체</button>
         <button type="button" class="chip" data-who="조한범">조한범</button>
         <button type="button" class="chip" data-who="방기태">방기태</button>
       </div>
 
       <div class="sec-bar" style="margin-top:2px;">
-        <h2 class="sec-title">VISIT TIMELINE</h2>
-        <span class="small muted" id="logCountLbl" style="font-family:var(--font-mono);">0건</span>
+        <h2 class="sec-title">CAMPSITE FOLDERS</h2>
+        <span class="small muted" id="logCountLbl" style="font-family:var(--font-mono);">0곳</span>
       </div>
 
-      <div id="logTimelineWrap"></div>
+      <div id="logFolderWrap"></div>
     </section>
 
-    <!-- TAB 2: 사진첩 -->
+    <!-- TAB 2: 사진첩 — 방문 사진 타임라인 -->
     <section class="panel" id="panel-album">
       <div class="sec-bar">
-        <h2 class="sec-title">PHOTO ALBUM</h2>
+        <h2 class="sec-title">PHOTO TIMELINE</h2>
         <button type="button" class="hud-pill" id="albumAddBtn">+ 사진 올리기</button>
       </div>
 
@@ -628,7 +669,8 @@
         <button type="button" class="chip" data-who="방기태">방기태</button>
       </div>
 
-      <div id="albumGridWrap"></div>
+      <div class="alb-summary" style="margin-bottom:2px;"><span>OLDEST → NEWEST</span><span id="albumCountLbl">0건</span></div>
+      <div id="albumTimelineWrap"></div>
     </section>
 
     <!-- TAB 3: 지도 (Pin visited campsites!) -->
@@ -1349,7 +1391,8 @@
       let currentSeason = sessionStorage.getItem('camp_season') || 'winter';
       let logWhoFilter = 'all';
       let albumWhoFilter = 'all';
-      let albumFolder = null; // opened campsite folder (normalized place); null = folder list view
+      let logFolder = null; // opened campsite folder in 기록 tab (normalized place); null = folder list view
+      let pendingDeleteKey = null; // visit record awaiting inline delete confirmation
       let activePinKey = null;
       let lastMapSrc = 'embed/googlemap/37.550263,126.997083,10';
       let pendingRoomId = null;
@@ -1409,7 +1452,7 @@
             }
           }
         } catch (e) {}
-        return out.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts - a.ts));
+        return out.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts - b.ts));
       }
 
       function renderHeader() {
@@ -1542,14 +1585,208 @@
         });
       }
 
-      function renderLogs() {
-        const all = getAllRoomLogs(activeRoom);
-        const filtered = all.filter(l => logWhoFilter === 'all' || (l.members || []).includes(logWhoFilter));
-        document.getElementById('logCountLbl').textContent = `${filtered.length}건`;
+      function entryActionsHtml(key, label) {
+        const k = esc(key);
+        const what = esc(label || '기록');
+        if (pendingDeleteKey === key) {
+          return `
+            <div class="entry-confirm" data-confirm-for="${k}">
+              <span class="entry-confirm-msg">정말 삭제할까요?</span>
+              <span class="entry-confirm-btns">
+                <button type="button" class="entry-btn ghost" data-cancel-del="${k}">취소</button>
+                <button type="button" class="entry-btn danger" data-confirm-del="${k}" aria-label="${what} 삭제 확인">삭제</button>
+              </span>
+            </div>`;
+        }
+        return `
+            <div class="entry-actions">
+              <button type="button" class="entry-btn" data-edit-log="${k}" aria-label="${what} 수정">수정</button>
+              <button type="button" class="entry-btn danger-outline" data-del-log="${k}" aria-label="${what} 삭제">삭제</button>
+            </div>`;
+      }
 
-        const wrap = document.getElementById('logTimelineWrap');
-        if (!filtered.length) {
+      function deleteLogRecord(key) {
+        if (!key) return;
+        rmLS(key);
+        pendingDeleteKey = null;
+        toast('기록을 삭제했습니다.');
+        renderAll();
+      }
+
+      function bindEntryActions(wrap) {
+        wrap.querySelectorAll('[data-view-log]').forEach(el => {
+          el.addEventListener('click', () => openViewer(el.getAttribute('data-view-log')));
+        });
+        wrap.querySelectorAll('[data-edit-log]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const rec = getAllRoomLogs(activeRoom).find(l => l.key === el.getAttribute('data-edit-log'));
+            if (!rec) return;
+            pendingDeleteKey = null;
+            openLogModal(rec);
+          });
+        });
+        wrap.querySelectorAll('[data-del-log]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pendingDeleteKey = el.getAttribute('data-del-log');
+            renderLogs(); renderAlbum();
+          });
+        });
+        wrap.querySelectorAll('[data-cancel-del]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pendingDeleteKey = null;
+            renderLogs(); renderAlbum();
+          });
+        });
+        wrap.querySelectorAll('[data-confirm-del]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteLogRecord(el.getAttribute('data-confirm-del'));
+          });
+        });
+      }
+
+      function renderLogs() {
+        const wrap = document.getElementById('logFolderWrap');
+        const folders = getLogFolders(logWhoFilter);
+        const totalPhotos = folders.reduce((sum, f) => sum + f.photos.length, 0);
+        document.getElementById('logCountLbl').textContent = `${folders.length}곳`;
+
+        if (!folders.length) {
+          logFolder = null;
+          pendingDeleteKey = null;
           wrap.innerHTML = `<div class="empty-box">아직 남겨진 캠핑 기록이 없습니다.<br>위 <strong>+ 다녀온 캠핑장 · 날짜 · 사진 기록</strong> 버튼으로<br>어디 다녀왔는지 날짜와 사진을 남겨 보세요!</div>`;
+          return;
+        }
+
+        // If the opened folder is no longer in the list under the current room/filter, fall back to the folder list.
+        let current = logFolder ? folders.find(f => f.name === logFolder) : null;
+        if (logFolder && !current) { logFolder = null; pendingDeleteKey = null; }
+
+        if (!current) {
+          wrap.innerHTML = `
+            <div class="alb-summary"><span>OLDEST → NEWEST</span><span>사진 ${totalPhotos}장</span></div>
+            <div class="alb-folders">${folders.map(f => `
+              <button type="button" class="alb-folder" data-folder="${esc(f.name)}" aria-label="${esc(f.name)} 기록 폴더">
+                <span class="alb-folder-thumb">
+                  ${f.cover
+                    ? `<img src="${f.cover}" alt="${esc(f.name)}" loading="lazy" />`
+                    : `<span class="alb-folder-empty"><span class="emoji-icon" aria-hidden="true">📷</span><span>NO PHOTO</span></span>`}
+                  <span class="alb-count-badge"><span class="emoji-icon" aria-hidden="true">📷</span> ${f.photos.length}장</span>
+                </span>
+                <span class="alb-folder-body">
+                  <span class="alb-folder-name">${esc(f.name)}</span>
+                  <span class="alb-folder-date">${esc(f.dateLabel)}</span>
+                  ${f.visits > 1 ? `<span class="alb-folder-visits">${f.visits}회 방문</span>` : ''}
+                </span>
+                <span class="alb-folder-chev" aria-hidden="true">›</span>
+              </button>`).join('')}
+            </div>`;
+
+          wrap.querySelectorAll('[data-folder]').forEach(el => {
+            el.addEventListener('click', () => {
+              logFolder = el.getAttribute('data-folder');
+              pendingDeleteKey = null;
+              renderLogs();
+              window.scrollTo({ top: 0 });
+            });
+          });
+          return;
+        }
+
+        wrap.innerHTML = `
+          <div class="alb-detail-head">
+            <button type="button" class="alb-back" id="logFolderBackBtn">← 폴더 목록</button>
+          </div>
+          <div class="alb-detail-card">
+            <h3 class="alb-detail-name">${esc(current.name)}</h3>
+            <div class="alb-detail-meta">
+              <span class="alb-detail-chip"><span class="emoji-icon" aria-hidden="true">📅</span> ${esc(current.dateLabel)}</span>
+              <span class="alb-detail-chip"><span class="emoji-icon" aria-hidden="true">📷</span> ${current.photos.length}장</span>
+              ${current.visits > 1 ? `<span class="alb-detail-chip alb-detail-muted">${current.visits}회 방문</span>` : ''}
+            </div>
+          </div>
+          ${current.logs.map(l => {
+            const imgs = (l.imgs && l.imgs.length) ? l.imgs : (l.img ? [l.img] : []);
+            return `
+          <div class="visit-block" data-visit-key="${esc(l.key)}">
+            <div class="visit-block-head">
+              <span class="log-date-badge"><span class="emoji-icon" aria-hidden="true">📅</span> ${esc(l.date || '날짜 미입력')}${l.nights ? ' · ' + esc(l.nights) : ''}</span>
+              ${l.region ? `<span class="log-region"><span class="emoji-icon" aria-hidden="true">📍</span> ${esc(l.region)}</span>` : ''}
+            </div>
+            ${imgs.length
+              ? `<div class="album-grid">${imgs.map(src => `
+              <button type="button" class="alb-tile" data-view-log="${esc(l.key)}">
+                <img src="${src}" alt="${esc(l.place)}" loading="lazy" />
+                <span class="alb-cap">
+                  <span class="alb-date">${esc(l.date || '날짜 미입력')}</span>
+                </span>
+              </button>`).join('')}</div>`
+              : `<p class="alb-empty-note" style="margin:0;">이 방문에는 아직 사진이 없습니다. 수정에서 사진을 추가하거나 내용을 바꿀 수 있어요.</p>`}
+            ${l.memo ? `<p class="log-memo">${esc(l.memo)}</p>` : ''}
+            ${entryActionsHtml(l.key, l.place)}
+          </div>`;
+          }).join('')}`;
+
+        document.getElementById('logFolderBackBtn').addEventListener('click', () => {
+          logFolder = null;
+          pendingDeleteKey = null;
+          renderLogs();
+          window.scrollTo({ top: 0 });
+        });
+        bindEntryActions(wrap);
+      }
+
+      function albumNormPlace(p) { return String(p || '').replace(/\s+/g, ' ').trim(); }
+
+      // Campsite folders for the 기록 tab, chronological ascending (oldest first, newest at the bottom).
+      // Every visit log stays listed, including records with no photos (cover falls back to a placeholder).
+      function getLogFolders(whoFilter) {
+        const allLogs = getAllRoomLogs(activeRoom).filter(l => whoFilter === 'all' || (l.members || []).includes(whoFilter));
+        const map = new Map();
+        allLogs.forEach(l => {
+          const name = albumNormPlace(l.place) || '기록된 캠핑장';
+          let f = map.get(name);
+          if (!f) { f = { name, logs: [] }; map.set(name, f); }
+          f.logs.push(l);
+        });
+        const folders = [];
+        map.forEach(f => {
+          f.logs.sort((a, b) => (a.date || '').localeCompare(b.date || '') || ((a.ts || 0) - (b.ts || 0)));
+          const photos = [];
+          let cover = '';
+          f.logs.forEach(l => {
+            const imgs = (l.imgs && l.imgs.length) ? l.imgs : (l.img ? [l.img] : []);
+            if (imgs.length) cover = imgs[0]; // first photo of the latest visit that has photos
+            imgs.forEach(src => photos.push({ key: l.key, place: l.place, date: l.date, src }));
+          });
+          const dates = f.logs.map(l => (l.date || '').trim()).filter(Boolean).sort();
+          const uniqueDates = Array.from(new Set(dates));
+          f.photos = photos;
+          f.cover = cover;
+          f.visits = f.logs.length;
+          f.firstDate = uniqueDates.length ? uniqueDates[0] : '';
+          f.latestDate = uniqueDates.length ? uniqueDates[uniqueDates.length - 1] : '';
+          f.dateLabel = !uniqueDates.length ? '날짜 미입력' : (uniqueDates.length === 1 ? uniqueDates[0] : `${uniqueDates[0]} ~ ${uniqueDates[uniqueDates.length - 1]}`);
+          f.firstTs = f.logs.reduce((m, l) => Math.min(m, l.ts || 0), Infinity);
+          if (!isFinite(f.firstTs)) f.firstTs = 0;
+          folders.push(f);
+        });
+        folders.sort((a, b) => (a.firstDate || '').localeCompare(b.firstDate || '') || (a.firstTs - b.firstTs) || a.name.localeCompare(b.name));
+        return folders;
+      }
+
+      function renderAlbum() {
+        const wrap = document.getElementById('albumTimelineWrap');
+        const all = getAllRoomLogs(activeRoom);
+        const filtered = all.filter(l => albumWhoFilter === 'all' || (l.members || []).includes(albumWhoFilter));
+        document.getElementById('albumCountLbl').textContent = `${filtered.length}건`;
+
+        if (!filtered.length) {
+          pendingDeleteKey = null;
+          wrap.innerHTML = `<div class="empty-box">아직 올라온 기록이 없습니다.<br>위 <strong>+ 사진 올리기</strong>로 장작·텐트·바다 사진을 모아 보세요!</div>`;
           return;
         }
 
@@ -1568,121 +1805,12 @@
               ${l.region ? `<span class="log-region"><span class="emoji-icon" aria-hidden="true">📍</span> ${esc(l.region)}</span>` : ''}
               <div>${(l.members || []).map(m => `<span class="tag-pill">${esc(m)}</span>`).join('')}</div>
               ${l.memo ? `<p class="log-memo">${esc(l.memo)}</p>` : ''}
+              ${entryActionsHtml(l.key, l.place)}
             </div>
           </article>`;
         }).join('')}</div>`;
 
-        wrap.querySelectorAll('[data-view-log]').forEach(el => {
-          el.addEventListener('click', () => openViewer(el.getAttribute('data-view-log')));
-        });
-      }
-
-      function albumNormPlace(p) { return String(p || '').replace(/\s+/g, ' ').trim(); }
-
-      function getAlbumFolders() {
-        const allLogs = getAllRoomLogs(activeRoom).filter(l => albumWhoFilter === 'all' || (l.members || []).includes(albumWhoFilter));
-        const map = new Map();
-        allLogs.forEach(l => {
-          const imgs = (l.imgs && l.imgs.length) ? l.imgs : (l.img ? [l.img] : []);
-          if (!imgs.length) return;
-          const name = albumNormPlace(l.place) || '기록된 캠핑장';
-          let f = map.get(name);
-          if (!f) { f = { name, logs: [] }; map.set(name, f); }
-          f.logs.push(l);
-        });
-        const folders = [];
-        map.forEach(f => {
-          f.logs.sort((a, b) => (b.date || '').localeCompare(a.date || '') || ((b.ts || 0) - (a.ts || 0)));
-          const photos = [];
-          f.logs.forEach(l => {
-            const imgs = (l.imgs && l.imgs.length) ? l.imgs : (l.img ? [l.img] : []);
-            imgs.forEach(src => photos.push({ key: l.key, place: l.place, date: l.date, src }));
-          });
-          const dates = f.logs.map(l => (l.date || '').trim()).filter(Boolean).sort();
-          const uniqueDates = Array.from(new Set(dates));
-          f.photos = photos;
-          f.cover = photos[0] ? photos[0].src : '';
-          f.visits = f.logs.length;
-          f.latestDate = uniqueDates.length ? uniqueDates[uniqueDates.length - 1] : '';
-          f.dateLabel = !uniqueDates.length ? '날짜 미입력' : (uniqueDates.length === 1 ? uniqueDates[0] : `${uniqueDates[0]} ~ ${uniqueDates[uniqueDates.length - 1]}`);
-          f.latestTs = f.logs.reduce((m, l) => Math.max(m, l.ts || 0), 0);
-          folders.push(f);
-        });
-        folders.sort((a, b) => (b.latestDate || '').localeCompare(a.latestDate || '') || (b.latestTs - a.latestTs) || a.name.localeCompare(b.name));
-        return folders;
-      }
-
-      function renderAlbum() {
-        const wrap = document.getElementById('albumGridWrap');
-        const folders = getAlbumFolders();
-
-        if (!folders.length) {
-          albumFolder = null;
-          wrap.innerHTML = `<div class="empty-box">아직 올라온 사진이 없습니다.<br><strong>+ 사진 올리기</strong>로 장작·텐트·바다 사진을 모아 보세요!</div>`;
-          return;
-        }
-
-        // If the opened folder no longer has photos under the current room/filter, fall back to the folder list.
-        let current = albumFolder ? folders.find(f => f.name === albumFolder) : null;
-        if (albumFolder && !current) albumFolder = null;
-
-        if (!current) {
-          const totalPhotos = folders.reduce((sum, f) => sum + f.photos.length, 0);
-          wrap.innerHTML = `
-            <div class="alb-summary"><span>CAMPSITE FOLDERS</span><span>${folders.length}곳 · ${totalPhotos}장</span></div>
-            <div class="alb-folders">${folders.map(f => `
-              <button type="button" class="alb-folder" data-folder="${esc(f.name)}" aria-label="${esc(f.name)} 사진 폴더">
-                <span class="alb-folder-thumb">
-                  <img src="${f.cover}" alt="${esc(f.name)}" loading="lazy" />
-                  <span class="alb-count-badge"><span class="emoji-icon" aria-hidden="true">📷</span> ${f.photos.length}장</span>
-                </span>
-                <span class="alb-folder-body">
-                  <span class="alb-folder-name">${esc(f.name)}</span>
-                  <span class="alb-folder-date">${esc(f.dateLabel)}</span>
-                  ${f.visits > 1 ? `<span class="alb-folder-visits">${f.visits}회 방문</span>` : ''}
-                </span>
-                <span class="alb-folder-chev" aria-hidden="true">›</span>
-              </button>`).join('')}
-            </div>`;
-
-          wrap.querySelectorAll('[data-folder]').forEach(el => {
-            el.addEventListener('click', () => {
-              albumFolder = el.getAttribute('data-folder');
-              renderAlbum();
-              window.scrollTo({ top: 0 });
-            });
-          });
-          return;
-        }
-
-        wrap.innerHTML = `
-          <div class="alb-detail-head">
-            <button type="button" class="alb-back" id="albumBackBtn">← 폴더 목록</button>
-          </div>
-          <div class="alb-detail-card">
-            <h3 class="alb-detail-name">${esc(current.name)}</h3>
-            <div class="alb-detail-meta">
-              <span class="alb-detail-chip"><span class="emoji-icon" aria-hidden="true">📅</span> ${esc(current.dateLabel)}</span>
-              <span class="alb-detail-chip"><span class="emoji-icon" aria-hidden="true">📷</span> ${current.photos.length}장</span>
-              ${current.visits > 1 ? `<span class="alb-detail-chip alb-detail-muted">${current.visits}회 방문</span>` : ''}
-            </div>
-          </div>
-          <div class="album-grid">${current.photos.map(p => `
-            <button type="button" class="alb-tile" data-view-log="${esc(p.key)}">
-              <img src="${p.src}" alt="${esc(current.name)}" loading="lazy" />
-              <span class="alb-cap">
-                <span class="alb-date">${esc(p.date || '날짜 미입력')}</span>
-              </span>
-            </button>`).join('')}</div>`;
-
-        document.getElementById('albumBackBtn').addEventListener('click', () => {
-          albumFolder = null;
-          renderAlbum();
-          window.scrollTo({ top: 0 });
-        });
-        wrap.querySelectorAll('[data-view-log]').forEach(el => {
-          el.addEventListener('click', () => openViewer(el.getAttribute('data-view-log')));
-        });
+        bindEntryActions(wrap);
       }
 
       function openViewer(key) {
@@ -1708,6 +1836,7 @@
         });
         document.getElementById('delViewerLogBtn').addEventListener('click', () => {
           rmLS(rec.key);
+          pendingDeleteKey = null;
           document.getElementById('viewerModal').classList.remove('open');
           toast('기록을 삭제했습니다.');
           renderAll();
@@ -1980,12 +2109,12 @@
 
       /* ---------- Navigation & Controls ---------- */
       function setTab(tab) {
-        currentTab = tab; sessionStorage.setItem('camp_active_tab', tab);
+        currentTab = tab; pendingDeleteKey = null; sessionStorage.setItem('camp_active_tab', tab);
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
         document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
         if (tab === 'weather') renderWeather();
         if (tab === 'map') renderMap();
-        if (tab === 'album') { albumFolder = null; renderAlbum(); }
+        if (tab === 'logs') { logFolder = null; pendingDeleteKey = null; renderLogs(); }
         window.scrollTo({ top: 0 });
       }
       document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => setTab(b.getAttribute('data-tab'))));
@@ -2043,7 +2172,7 @@
           const rid = b.getAttribute('data-pick-room');
           const room = ROOMS.find(r => r.id === rid);
           if (!room || room.isGroup) {
-            activeRoom = 'group'; albumFolder = null; sessionStorage.setItem('camp_active_room', activeRoom);
+            activeRoom = 'group'; logFolder = null; pendingDeleteKey = null; sessionStorage.setItem('camp_active_room', activeRoom);
             document.getElementById('roomModal').classList.remove('open'); toast('단체방 전환'); renderAll();
           } else {
             pendingRoomId = rid;
@@ -2060,7 +2189,7 @@
         if (document.getElementById('pinInput').value.trim() !== getLS('camp:pin:' + pendingRoomId, '0000')) {
           document.getElementById('pinError').textContent = 'PIN 불일치 (초기 0000)'; return;
         }
-        activeRoom = pendingRoomId; albumFolder = null; sessionStorage.setItem('camp_active_room', activeRoom);
+        activeRoom = pendingRoomId; logFolder = null; pendingDeleteKey = null; sessionStorage.setItem('camp_active_room', activeRoom);
         document.getElementById('roomModal').classList.remove('open'); toast('개인방 입장'); renderAll();
       });
 
