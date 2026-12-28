@@ -212,6 +212,43 @@
     .alb-place { font-size: 12px; font-weight: 800; color: #FFFFFF; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .alb-date { font-family: var(--font-mono); font-size: 10px; color: var(--amber); }
 
+    /* 사진첩 — pure Instagram-style 3-column photo grid (edge-to-edge, no captions) */
+    .alb-topbar { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; min-width: 0; }
+    .alb-topbar .filter-strip { flex: 1 1 auto; margin-bottom: 0; padding-bottom: 0; min-width: 0; }
+    .alb-photo-count { flex: 0 0 auto; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; white-space: nowrap; }
+    .ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0 -14px; }
+    .ig-tile {
+      position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; margin: 0;
+      border: 0; border-radius: 0; overflow: hidden; background: var(--surface); cursor: pointer;
+    }
+    .ig-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.12s ease; }
+    .ig-tile:active img { opacity: 0.78; }
+
+    /* Full viewer photo stage (carousel starting at the tapped photo) */
+    .viewer-stage { position: relative; border-radius: 11px; overflow: hidden; background: #050505; margin-bottom: 10px; }
+    .viewer-stage img { width: 100%; aspect-ratio: 4 / 3; max-height: 46vh; object-fit: cover; display: block; }
+    .viewer-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px;
+      border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.32); background: rgba(13, 15, 14, 0.74);
+      color: #F5F2EB; font-size: 22px; font-weight: 800; line-height: 1; display: flex; align-items: center;
+      justify-content: center; cursor: pointer;
+    }
+    .viewer-nav.prev { left: 8px; }
+    .viewer-nav.next { right: 8px; }
+    .viewer-nav:active { background: var(--amber); border-color: var(--amber); color: #11100C; }
+    .viewer-counter {
+      position: absolute; right: 8px; top: 8px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(13, 15, 14, 0.82); border: 1px solid rgba(217, 155, 67, 0.5); color: var(--amber);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .viewer-thumbs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 12px; padding-bottom: 2px; }
+    .viewer-thumb {
+      flex: 0 0 auto; width: 54px; height: 54px; padding: 0; border-radius: 8px; overflow: hidden;
+      border: 2px solid transparent; background: var(--surface); cursor: pointer;
+    }
+    .viewer-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .viewer-thumb.active { border-color: var(--amber); }
+
     /* Campsite Photo Folders */
     .alb-summary {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -421,7 +458,17 @@
       font-size: 11.5px; font-weight: 800; text-decoration: none;
     }
     .camp-pin { background: transparent; border: 0; }
-    .camp-pin svg { display: block; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55)); }
+    .camp-pin .camp-star-pin { display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6)); transform-origin: 50% 100%; transition: transform 0.12s ease; }
+    .camp-pin:hover .camp-star-pin { transform: scale(1.06); }
+    #naverMap .leaflet-tooltip.camp-pin-label {
+      background: rgba(13, 15, 14, 0.88) !important; color: #F2EFE7 !important;
+      border: 1px solid #D99B43 !important; border-radius: 6px !important;
+      font-family: var(--font-body) !important; font-size: 11px !important; font-weight: 700 !important;
+      line-height: 1.25 !important; padding: 3px 7px !important; white-space: nowrap !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
+    }
+    #naverMap .leaflet-tooltip.camp-pin-label::before { display: none !important; }
+    #naverMap .leaflet-tooltip.camp-pin-label.is-active { border-color: #D94B3D !important; }
     .map-notice {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 8px; padding: 22px 20px; text-align: center;
@@ -472,23 +519,24 @@
     .wx-air-ok { color: #7CC48A; }
     .wx-air-mid { color: var(--amber); }
 
-    /* Floating 5-Tab Dark Pill Dock */
+    /* Floating 6-Tab Dark Pill Dock */
     .dock-wrap {
       position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom));
       display: flex; justify-content: center; padding: 0 10px; pointer-events: none; z-index: 40;
     }
     .dock {
-      pointer-events: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+      pointer-events: auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
       background: rgba(21, 25, 23, 0.95); border: 1px solid #39403C; border-radius: 999px;
       padding: 5px; width: 100%; max-width: 440px; backdrop-filter: blur(12px);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
     .dock-btn {
       background: transparent; border: none; border-radius: 999px; color: var(--muted);
-      padding: 9px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-family: var(--font-body); font-size: 11px; font-weight: 700; cursor: pointer; min-height: 46px;
+      padding: 9px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: var(--font-body); font-size: 11px; font-weight: 700; cursor: pointer; min-height: 46px; min-width: 0;
     }
-    .dock-btn svg { width: 18px; height: 18px; }
+    .dock-btn span { white-space: nowrap; line-height: 1.1; }
+    .dock-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
     .dock-btn.active { background: var(--amber-dim); color: var(--amber); }
 
     /* Regional Campsite Recommendations */
@@ -602,6 +650,16 @@
     body.night-mode .alb-detail-chip.alb-detail-muted { background: var(--surface-hi); color: var(--muted); }
     body.night-mode .alb-folder-empty { background: repeating-linear-gradient(135deg, rgba(216, 90, 74, 0.06) 0 7px, transparent 7px 14px), #0A0404; }
     body.night-mode .alb-empty-note { background: var(--surface); border-color: #3B1A17; color: #B7483D; }
+    body.night-mode .alb-photo-count { color: #9A3D32; }
+    body.night-mode .ig-tile { background: #0A0404; }
+    body.night-mode .viewer-stage { background: #050202; }
+    body.night-mode .viewer-nav { border-color: #4A1F1B; background: rgba(4, 2, 2, 0.86); color: #D85A4A; }
+    body.night-mode .viewer-nav:active { background: #D85A4A; border-color: #D85A4A; color: #1A0605; }
+    body.night-mode .viewer-counter { border-color: #6E2A24; background: rgba(4, 2, 2, 0.9); color: #D85A4A; }
+    body.night-mode .viewer-thumb { background: #0A0404; }
+    body.night-mode .viewer-thumb.active { border-color: #D85A4A; }
+    body.night-mode #naverMap .leaflet-tooltip.camp-pin-label { background: rgba(4, 2, 2, 0.92) !important; color: #D85A4A !important; border-color: #6E2A24 !important; }
+    body.night-mode #naverMap .leaflet-tooltip.camp-pin-label.is-active { border-color: #D85A4A !important; }
     body.night-mode .entry-btn { background: var(--surface-hi); color: var(--amber); border-color: #6E2A24; }
     body.night-mode .entry-btn.danger-outline { color: #D85A4A; background: #210B0A; border-color: #6E2A24; }
     body.night-mode .entry-btn.danger { color: #D85A4A; background: #3B1A17; border-color: #7A2F28; }
@@ -650,6 +708,11 @@
       .top-actions { gap: 4px; }
       .hud-pill { padding: 6px 7px; font-size: 10px; }
       .sync-badge { width: 22px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+      .dock-btn { font-size: 10.5px; padding: 9px 1px; }
+    }
+    @media (max-width: 360px) {
+      .dock { padding: 4px; gap: 1px; }
+      .dock-btn { font-size: 10px; letter-spacing: -0.02em; }
     }
   </style>
 </head>
@@ -737,6 +800,19 @@
         </div>
         <div id="albumTimelineWrap"></div>
       </div>
+    </section>
+
+    <!-- TAB 2: 사진첩 — pure 3-column Instagram-style photo grid -->
+    <section class="panel" id="panel-album">
+      <div class="alb-topbar">
+        <div class="filter-strip" id="albumFilterStrip" aria-label="사진첩 멤버 필터">
+          <button type="button" class="chip active" data-who="all">전체</button>
+          <button type="button" class="chip" data-who="조한범">조한범</button>
+          <button type="button" class="chip" data-who="방기태">방기태</button>
+        </div>
+        <span class="alb-photo-count" id="albumPhotoCount">0장</span>
+      </div>
+      <div id="albumGridWrap"></div>
     </section>
 
     <!-- TAB 3: 지도 (Pin visited campsites!) -->
@@ -840,12 +916,16 @@
     </section>
   </div>
 
-  <!-- Floating 5-Tab Dark Pill Dock -->
+  <!-- Floating 6-Tab Dark Pill Dock -->
   <div class="dock-wrap">
     <nav class="dock" role="tablist" aria-label="메인 내비게이션">
       <button type="button" class="dock-btn active" data-tab="logs">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-flag"></use></svg>
         <span>기록</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="album">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-image"></use></svg>
+        <span>사진첩</span>
       </button>
       <button type="button" class="dock-btn" data-tab="map">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
@@ -1448,9 +1528,10 @@
 
       let activeRoom = sessionStorage.getItem('camp_active_room') || 'group';
       let currentTab = sessionStorage.getItem('camp_active_tab') || 'logs';
-      if (!['logs', 'map', 'recommend', 'weather', 'gear'].includes(currentTab)) currentTab = 'logs';
+      if (!['logs', 'album', 'map', 'recommend', 'weather', 'gear'].includes(currentTab)) currentTab = 'logs';
       let currentSeason = sessionStorage.getItem('camp_season') || 'winter';
       let logWhoFilter = 'all';
+      let albumWhoFilter = 'all';
       let logViewMode = sessionStorage.getItem('camp_log_view') === 'feed' ? 'feed' : 'folder'; // 기록 tab: 폴더 | 피드
       let logFolder = null; // opened campsite folder in 기록 tab (normalized place); null = folder list view
       let pendingDeleteKey = null; // visit record awaiting inline delete confirmation
@@ -1642,10 +1723,13 @@
 
       function campPinIcon(active) {
         const fill = active ? '#D94B3D' : '#D99B43';
-        const html = '<svg width="30" height="40" viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-          + `<path d="M15 1.5C7.8 1.5 2 7.3 2 14.5c0 9.4 11.3 22.4 12.1 23.3a1.2 1.2 0 0 0 1.8 0C16.7 36.9 28 23.9 28 14.5 28 7.3 22.2 1.5 15 1.5z" fill="${fill}" stroke="#0D0F0E" stroke-width="2"/>`
-          + '<circle cx="15" cy="14.5" r="5" fill="#0D0F0E"/></svg>';
-        return window.L.divIcon({ className: 'camp-pin', html, iconSize: [30, 40], iconAnchor: [15, 38], popupAnchor: [0, -34] });
+        const starFill = active ? '#FFFFFF' : '#0D0F0E';
+        const html = '<span class="camp-star-pin">'
+          + '<svg width="40" height="50" viewBox="0 0 40 50" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+          + `<path d="M20 2.3C11.1 2.3 3.6 9.6 3.6 18.7c0 10.3 12.8 24.3 15.6 27.9a1.1 1.1 0 0 0 1.6 0c2.8-3.6 15.6-17.6 15.6-27.9C36.4 9.6 28.9 2.3 20 2.3z" fill="${fill}" stroke="#0D0F0E" stroke-width="3" stroke-linejoin="round"/>`
+          + `<path class="camp-star" d="M20.0 8.8 L22.5 15.1 L29.3 15.6 L24.1 19.9 L25.8 26.5 L20.0 22.9 L14.2 26.5 L15.9 19.9 L10.7 15.6 L17.5 15.1 Z" fill="${starFill}"/>`
+          + '</svg></span>';
+        return window.L.divIcon({ className: 'camp-pin', html, iconSize: [40, 50], iconAnchor: [20, 48], popupAnchor: [0, -86], tooltipAnchor: [0, -26] });
       }
 
       function groupPinnedSites(pinned) {
@@ -1681,7 +1765,21 @@
         if (!leafletMap || !window.L) return;
         leafletMarkers.forEach(entry => {
           const on = !!key && entry.site.keys.indexOf(key) !== -1;
-          try { entry.marker.setIcon(campPinIcon(on)); } catch (_) {}
+          try {
+            if (entry.active === on) return;
+            entry.active = on;
+            const el = entry.marker.getElement && entry.marker.getElement();
+            if (el) {
+              const paths = el.querySelectorAll('svg path');
+              if (paths[0]) paths[0].setAttribute('fill', on ? '#D94B3D' : '#D99B43');
+              if (paths[1]) paths[1].setAttribute('fill', on ? '#FFFFFF' : '#0D0F0E');
+              el.classList.toggle('is-active', on);
+            }
+            const tt = entry.marker.getTooltip && entry.marker.getTooltip();
+            const tel = tt && tt.getElement && tt.getElement();
+            if (tel) tel.classList.toggle('is-active', on);
+            if (entry.marker.setZIndexOffset) entry.marker.setZIndexOffset(on ? 500 : 0);
+          } catch (_) {}
         });
       }
 
@@ -1705,24 +1803,38 @@
         leafletMarkerByKey = {};
 
         sites.forEach(site => {
-          const marker = window.L.marker([site.lat, site.lng], { icon: campPinIcon(false), title: site.place, keyboard: false });
+          const marker = window.L.marker([site.lat, site.lng], { icon: campPinIcon(false), title: site.place, keyboard: false, zIndexOffset: 100 });
           marker.bindPopup(mapPopupHtml(site), { maxWidth: 260, autoPanPadding: [20, 20] });
-          marker.on('click', () => {
+          marker.bindTooltip(esc(site.place), { permanent: true, direction: 'top', offset: [0, -28], className: 'camp-pin-label', opacity: 1, interactive: true });
+          const selectThis = () => {
             const rec = pinned.find(p => p.key === site.keys[0]);
             if (!rec) return;
             activePinKey = rec.key;
             setMapCaption(rec);
             highlightLeafletPin(rec.key);
             syncPinListActive(rec.key);
+          };
+          marker.on('click', selectThis);
+          marker.on('tooltipopen', () => {
+            const tt = marker.getTooltip && marker.getTooltip();
+            const el = tt && tt.getElement && tt.getElement();
+            if (el && !el.dataset.campBound) {
+              el.dataset.campBound = '1';
+              el.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                selectThis();
+                marker.openPopup();
+              });
+            }
           });
           marker.addTo(leafletMap);
           site.keys.forEach(k => { leafletMarkerByKey[k] = marker; });
-          leafletMarkers.push({ marker, site });
+          leafletMarkers.push({ marker, site, active: null });
         });
 
         if (sites.length >= 2) {
           const bounds = window.L.latLngBounds(sites.map(s => [s.lat, s.lng]));
-          leafletMap.fitBounds(bounds, { padding: [48, 48], maxZoom: 14 });
+          leafletMap.fitBounds(bounds, { padding: [64, 56], maxZoom: 14 });
         } else if (sites.length === 1) {
           leafletMap.setView([sites[0].lat, sites[0].lng], 13, { animate: false });
         } else {
@@ -1907,14 +2019,14 @@
           el.addEventListener('click', (e) => {
             e.stopPropagation();
             pendingDeleteKey = el.getAttribute('data-del-log');
-            renderLogs(); renderAlbum();
+            renderLogs(); renderAlbum(); renderAlbumPhotos();
           });
         });
         wrap.querySelectorAll('[data-cancel-del]').forEach(el => {
           el.addEventListener('click', (e) => {
             e.stopPropagation();
             pendingDeleteKey = null;
-            renderLogs(); renderAlbum();
+            renderLogs(); renderAlbum(); renderAlbumPhotos();
           });
         });
         wrap.querySelectorAll('[data-confirm-del]').forEach(el => {
@@ -2090,13 +2202,55 @@
         bindEntryActions(wrap);
       }
 
-      function openViewer(key) {
+      function getAlbumPhotoItems(whoFilter) {
+        const logs = getAllRoomLogs(activeRoom).filter(l => whoFilter === 'all' || (l.members || []).includes(whoFilter));
+        const items = [];
+        logs.forEach(l => {
+          const imgs = (l.imgs && l.imgs.length) ? l.imgs : (l.img ? [l.img] : []);
+          imgs.forEach((src, idx) => items.push({ key: l.key, idx, src, place: l.place }));
+        });
+        return items; // oldest → newest, same order as 기록
+      }
+
+      // 사진첩 tab: pure Instagram-style 3-column photo grid (no titles, dates, memos or cards on tiles).
+      function renderAlbumPhotos() {
+        const wrap = document.getElementById('albumGridWrap');
+        if (!wrap) return;
+        const items = getAlbumPhotoItems(albumWhoFilter);
+        document.getElementById('albumPhotoCount').textContent = `${items.length}장`;
+        if (!items.length) {
+          wrap.innerHTML = `<div class="empty-box">아직 사진이 없습니다.<br><strong>기록</strong> 탭에서 사진을 올리면 여기에 모아 보여드려요!</div>`;
+          return;
+        }
+        wrap.innerHTML = `<div class="ig-grid">${items.map(it => `
+          <button type="button" class="ig-tile" data-album-key="${esc(it.key)}" data-album-idx="${it.idx}" aria-label="${esc(it.place)} 사진 ${it.idx + 1}">
+            <img src="${it.src}" alt="${esc(it.place)}" loading="lazy" />
+          </button>`).join('')}</div>`;
+        wrap.querySelectorAll('.ig-tile').forEach(btn => btn.addEventListener('click', () => {
+          openViewer(btn.getAttribute('data-album-key'), parseInt(btn.getAttribute('data-album-idx'), 10) || 0);
+        }));
+      }
+
+      let viewerKey = null;
+      let viewerPhotoIdx = 0;
+
+      function openViewer(key, photoIndex) {
         const rec = getAllRoomLogs(activeRoom).find(l => l.key === key);
         if (!rec) return;
-        document.getElementById('viewerTitle').textContent = rec.date || 'VISIT LOG';
+        viewerKey = rec.key;
         const vImgs = (rec.imgs && rec.imgs.length) ? rec.imgs : (rec.img ? [rec.img] : []);
-        document.getElementById('viewerBody').innerHTML = `
-          ${vImgs.map(src => `<img src="${src}" alt="${esc(rec.place)}" style="width:100%; max-height:360px; object-fit:cover; border-radius:11px; margin-bottom:10px;" />`).join('')}
+        viewerPhotoIdx = vImgs.length ? Math.max(0, Math.min(vImgs.length - 1, Number.isFinite(photoIndex) ? Math.floor(photoIndex) : 0)) : 0;
+        document.getElementById('viewerTitle').textContent = rec.date || 'VISIT LOG';
+        const body = document.getElementById('viewerBody');
+        body.innerHTML = `
+          ${vImgs.length ? `
+          <div class="viewer-stage">
+            <img id="viewerMainImg" src="${vImgs[viewerPhotoIdx]}" alt="${esc(rec.place)} 사진 ${viewerPhotoIdx + 1}" />
+            ${vImgs.length > 1 ? `<button type="button" class="viewer-nav prev" id="viewerPrevBtn" aria-label="이전 사진">‹</button>
+            <button type="button" class="viewer-nav next" id="viewerNextBtn" aria-label="다음 사진">›</button>` : ''}
+            <span class="viewer-counter" id="viewerCounter">${viewerPhotoIdx + 1} / ${vImgs.length}</span>
+          </div>
+          ${vImgs.length > 1 ? `<div class="viewer-thumbs" id="viewerThumbs">${vImgs.map((src, i) => `<button type="button" class="viewer-thumb ${i === viewerPhotoIdx ? 'active' : ''}" data-viewer-idx="${i}" aria-label="사진 ${i + 1}"><img src="${src}" alt="" /></button>`).join('')}</div>` : ''}` : ''}
           <span class="log-date-badge"><span class="emoji-icon" aria-hidden="true">📅</span> ${esc(rec.date || '날짜 미입력')}${rec.nights ? ' · ' + esc(rec.nights) : ''}</span>
           <h3 style="font-size:20px; margin:4px 0;">${esc(rec.place)}</h3>
           ${rec.region ? `<div class="small muted"><span class="emoji-icon" aria-hidden="true">📍</span> ${esc(rec.region)}</div>` : ''}
@@ -2107,6 +2261,20 @@
             <button type="button" class="btn sm danger" id="delViewerLogBtn" style="flex:1;">삭제</button>
           </div>
         `;
+        function showViewerPhoto(i) {
+          if (!vImgs.length) return;
+          viewerPhotoIdx = Math.max(0, Math.min(vImgs.length - 1, i));
+          const main = document.getElementById('viewerMainImg');
+          if (main) { main.src = vImgs[viewerPhotoIdx]; main.alt = `${rec.place} 사진 ${viewerPhotoIdx + 1}`; }
+          const counter = document.getElementById('viewerCounter');
+          if (counter) counter.textContent = `${viewerPhotoIdx + 1} / ${vImgs.length}`;
+          body.querySelectorAll('.viewer-thumb').forEach(t => t.classList.toggle('active', parseInt(t.getAttribute('data-viewer-idx'), 10) === viewerPhotoIdx));
+        }
+        const prevBtn = document.getElementById('viewerPrevBtn');
+        const nextBtn = document.getElementById('viewerNextBtn');
+        if (prevBtn) prevBtn.addEventListener('click', () => showViewerPhoto(viewerPhotoIdx - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => showViewerPhoto(viewerPhotoIdx + 1));
+        body.querySelectorAll('.viewer-thumb').forEach(t => t.addEventListener('click', () => showViewerPhoto(parseInt(t.getAttribute('data-viewer-idx'), 10) || 0)));
         document.getElementById('editViewerLogBtn').addEventListener('click', () => {
           document.getElementById('viewerModal').classList.remove('open');
           openLogModal(rec);
@@ -2215,7 +2383,7 @@
         });
       }
 
-      function renderAll() { renderHeader(); renderLogs(); renderAlbum(); renderRecommend(); renderWeather(); renderMap(); renderGear(); }
+      function renderAll() { renderHeader(); renderLogs(); renderAlbum(); renderAlbumPhotos(); renderRecommend(); renderWeather(); renderMap(); renderGear(); }
 
       function parseCoords(raw) {
         const m = String(raw || '').match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
@@ -2424,6 +2592,7 @@
         applyLogViewUI();
         renderLogs();
         renderAlbum();
+        renderAlbumPhotos();
         window.scrollTo({ top: 0 });
       }
 
@@ -2436,7 +2605,8 @@
           renderMap();
           if (leafletMap) setTimeout(() => { try { leafletMap.invalidateSize(); } catch (_) {} }, 30);
         }
-        if (tab === 'logs') { logFolder = null; pendingDeleteKey = null; applyLogViewUI(); renderLogs(); renderAlbum(); }
+        if (tab === 'logs') { logFolder = null; pendingDeleteKey = null; applyLogViewUI(); renderLogs(); renderAlbum(); renderAlbumPhotos(); }
+        if (tab === 'album') renderAlbumPhotos();
         window.scrollTo({ top: 0 });
       }
       document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => setTab(b.getAttribute('data-tab'))));
@@ -2450,7 +2620,12 @@
         logWhoFilter = c.getAttribute('data-who');
         document.querySelectorAll('#logFilterStrip .chip').forEach(x => x.classList.toggle('active', x === c));
         logFolder = null; pendingDeleteKey = null;
-        renderLogs(); renderAlbum();
+        renderLogs(); renderAlbum(); renderAlbumPhotos();
+      }));
+      document.querySelectorAll('#albumFilterStrip .chip').forEach(c => c.addEventListener('click', () => {
+        albumWhoFilter = c.getAttribute('data-who');
+        document.querySelectorAll('#albumFilterStrip .chip').forEach(x => x.classList.toggle('active', x === c));
+        renderAlbumPhotos();
       }));
       document.querySelectorAll('#logViewToggle [data-view]').forEach(b => b.addEventListener('click', () => setLogView(b.getAttribute('data-view'))));
 
