@@ -985,11 +985,11 @@
       <label>함께 간 멤버</label>
       <div class="opt-chips" id="logMemberChips"></div>
 
-      <label>사진 (최대 6장 · 자동 압축)</label>
+      <label>사진 (최대 20장 · 자동 압축)</label>
       <div class="photo-drop" id="logPhotoDrop">
         <input id="logPhotoInput" type="file" accept="image/*" multiple />
-        <span class="photo-drop-title" id="logDropTitle">＋ 캠핑 사진 선택 (최대 6장)</span>
-        <span class="photo-drop-sub" id="logDropSub">한 번에 최대 6장 고르거나 하나씩 추가하세요</span>
+        <span class="photo-drop-title" id="logDropTitle">＋ 캠핑 사진 선택 (최대 20장)</span>
+        <span class="photo-drop-sub" id="logDropSub">한 번에 최대 20장 고르거나 하나씩 추가하세요</span>
       </div>
       <div id="logPreviewGrid" class="preview-grid hidden"></div>
 
@@ -1426,7 +1426,7 @@
             if (!raw) continue;
             let rec;
             try { rec = JSON.parse(raw); } catch (_) { continue; }
-            const imgs = Array.isArray(rec.imgs) ? rec.imgs.filter(Boolean).slice(0, 6) : (rec.img ? [rec.img] : []);
+            const imgs = Array.isArray(rec.imgs) ? rec.imgs.filter(Boolean).slice(0, 20) : (rec.img ? [rec.img] : []);
             if (!imgs.some(isDataUrl)) continue;
             const m = key.match(/^camp:photo:([^:]+):/);
             const room = (m && m[1]) || activeRoom;
@@ -1586,7 +1586,7 @@
                   nights: d.nights || '',
                   members: d.members || [],
                   memo: d.memo || '',
-                  imgs: Array.isArray(d.imgs) ? d.imgs.filter(Boolean).slice(0, 6) : (d.img ? [d.img] : []),
+                  imgs: Array.isArray(d.imgs) ? d.imgs.filter(Boolean).slice(0, 20) : (d.img ? [d.img] : []),
                   img: (Array.isArray(d.imgs) && d.imgs[0]) ? d.imgs[0] : (d.img || ''),
                   ts: d.ts || 0
                 });
@@ -2402,8 +2402,8 @@
           grid.classList.add('hidden');
           grid.innerHTML = '';
           dropBox.classList.remove('hidden');
-          dropTitle.textContent = '＋ 캠핑 사진 선택 (최대 6장)';
-          dropSub.textContent = '한 번에 최대 6장 고르거나 하나씩 추가하세요';
+          dropTitle.textContent = '＋ 캠핑 사진 선택 (최대 20장)';
+          dropSub.textContent = '한 번에 최대 20장 고르거나 하나씩 추가하세요';
           return;
         }
         grid.classList.remove('hidden');
@@ -2437,12 +2437,12 @@
             renderLogPreviews();
           });
         });
-        if (pendingPhotos.length >= 6) {
+        if (pendingPhotos.length >= 20) {
           dropBox.classList.add('hidden');
         } else {
           dropBox.classList.remove('hidden');
-          dropTitle.textContent = `＋ 사진 더 추가 (${pendingPhotos.length}/6)`;
-          dropSub.textContent = `최대 ${6 - pendingPhotos.length}장 더 올릴 수 있어요`;
+          dropTitle.textContent = `＋ 사진 더 추가 (${pendingPhotos.length}/20)`;
+          dropSub.textContent = `최대 ${20 - pendingPhotos.length}장 더 올릴 수 있어요`;
         }
       }
 
@@ -2460,7 +2460,7 @@
         document.getElementById('logPhotoInput').value = '';
 
         pendingPhotos = editRec
-          ? ((editRec.imgs && editRec.imgs.length) ? editRec.imgs.slice(0, 6) : (editRec.img ? [editRec.img] : []))
+          ? ((editRec.imgs && editRec.imgs.length) ? editRec.imgs.slice(0, 20) : (editRec.img ? [editRec.img] : []))
           : [];
         document.getElementById('logPhotoInput').value = '';
         renderLogPreviews();
@@ -2480,14 +2480,14 @@
       document.getElementById('logPhotoInput').addEventListener('change', (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
-        const remain = 6 - pendingPhotos.length;
+        const remain = 20 - pendingPhotos.length;
         if (remain <= 0) {
-          toast('사진은 최대 6장까지 올릴 수 있어요!');
+          toast('사진은 최대 20장까지 올릴 수 있어요!');
           e.target.value = '';
           return;
         }
         const picked = files.slice(0, remain);
-        if (files.length > remain) toast('최대 6장까지만 반영됩니다.');
+        if (files.length > remain) toast('최대 20장까지만 반영됩니다.');
         Promise.all(picked.map(f => new Promise(resolve => {
           const r = new FileReader();
           r.onload = () => {
@@ -2506,7 +2506,7 @@
           r.onerror = () => resolve('');
           r.readAsDataURL(f);
         }))).then(compressed => {
-          compressed.filter(Boolean).forEach(src => { if (pendingPhotos.length < 6) pendingPhotos.push(src); });
+          compressed.filter(Boolean).forEach(src => { if (pendingPhotos.length < 20) pendingPhotos.push(src); });
           renderLogPreviews();
         });
         e.target.value = '';
@@ -2536,7 +2536,7 @@
         const ts = (oldRec && oldRec.ts) ? oldRec.ts : Date.now();
         const key = editingLogKey || ('camp:photo:' + activeRoom + ':visit:' + ts);
 
-        let imgs = pendingPhotos.slice(0, 6);
+        let imgs = pendingPhotos.slice(0, 20);
         let offlineFallback = 0;
         if (imgs.some(isDataUrl)) {
           saveBtn.disabled = true; saveBtn.textContent = '사진 업로드 중...';

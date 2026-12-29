@@ -1,7 +1,7 @@
 {
   "name": "마지막 노멀 캠핑",
   "short_name": "노멀캠핑",
-  "description": "캠핑 기록, 최대 6장 사진첩, 다녀온 캠핑장 지도, 전국 날씨, 계절별 체크리스트.",
+  "description": "캠핑 기록, 최대 20장 사진첩, 다녀온 캠핑장 지도, 전국 날씨, 계절별 체크리스트.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
